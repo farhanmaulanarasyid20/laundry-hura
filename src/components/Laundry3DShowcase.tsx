@@ -2,14 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import {
+  CAMERA_PRESETS,
+  CAMERA_PRESET_ORDER,
   CYCLE_ORDER,
   CYCLE_PROFILES,
   computeGarmentOrbit,
   getNextCycleMode,
   stepAngularSpeed,
   stepBubbleParticle,
+  stepDampedCoord,
+  type CameraPresetId,
   type WasherCycleMode,
 } from '../utils/laundry3DPhysics';
 import { SmilingLaundryMascot } from './MascotBubble';
@@ -18,8 +22,7 @@ const _mat4 = new THREE.Matrix4();
 const _pos = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _scale = new THREE.Vector3();
-const _targetCamPos = new THREE.Vector3(2.15, 1.48, 2.85);
-const _targetLookAt = new THREE.Vector3(0, 0.72, 0);
+const _ringTargetColor = new THREE.Color();
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -42,7 +45,7 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(128, 128, 14, 128, 128, 124);
-  grad.addColorStop(0, 'rgba(15, 23, 42, 0.42)');
+  grad.addColorStop(0, 'rgba(15, 23, 42, 0.44)');
   grad.addColorStop(0.55, 'rgba(15, 23, 42, 0.18)');
   grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
   ctx.fillStyle = grad;
@@ -60,7 +63,6 @@ function createPerforatedDrumTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#cbd5e1';
   ctx.fillRect(0, 0, 512, 256);
 
-  // Subtle brushed metal streaks
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
   ctx.lineWidth = 1;
   for (let y = 0; y < 256; y += 4) {
@@ -70,7 +72,6 @@ function createPerforatedDrumTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Perforated drum dimples
   for (let row = 0; row < 10; row++) {
     for (let col = 0; col < 20; col++) {
       const cx = (col + (row % 2) * 0.5) * 25.6;
@@ -95,21 +96,64 @@ function createPerforatedDrumTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function drawConsoleDisplay(
-  ctx: CanvasRenderingContext2D,
-  mode: WasherCycleMode
-): void {
-  const profile = CYCLE_PROFILES[mode];
+function createWovenBasketTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#e2c799';
+  ctx.fillRect(0, 0, 256, 256);
+
+  for (let y = 0; y < 256; y += 16) {
+    for (let x = 0; x < 256; x += 32) {
+      const offset = (y / 16) % 2 === 0 ? 0 : 16;
+      ctx.fillStyle = '#d4b079';
+      ctx.fillRect((x + offset) % 256, y, 28, 12);
+      ctx.fillStyle = '#f3dfc1';
+      ctx.fillRect((x + offset + 2) % 256, y + 2, 24, 3);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  return tex;
+}
+
+function createFlaconLabelTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.fillStyle = '#0ea5e9';
+  ctx.fillRect(0, 0, 256, 24);
   ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SAKURA', 128, 68);
+  ctx.fillStyle = '#ec4899';
+  ctx.font = '600 18px sans-serif';
+  ctx.fillText('SOFT CARE', 128, 96);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function drawConsoleDisplay(ctx: CanvasRenderingContext2D, mode: WasherCycleMode): void {
+  const profile = CYCLE_PROFILES[mode];
+  ctx.fillStyle = '#090f1d';
   ctx.fillRect(0, 0, 512, 128);
 
-  // Inner glass bezel glow line
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.strokeStyle = profile.accentHex;
   ctx.lineWidth = 3;
   ctx.strokeRect(8, 8, 496, 112);
 
-  // Brand mark left side
-  ctx.fillStyle = '#e2e8f0';
+  ctx.fillStyle = '#f1f5f9';
   ctx.font = 'bold 26px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('HURA HURA', 28, 52);
@@ -118,7 +162,6 @@ function drawConsoleDisplay(
   ctx.font = '600 18px sans-serif';
   ctx.fillText(profile.label.toUpperCase(), 28, 86);
 
-  // Digital timer & RPM right side
   ctx.fillStyle = profile.accentHex;
   ctx.font = 'bold 42px monospace';
   ctx.textAlign = 'right';
@@ -196,12 +239,14 @@ export function Laundry3DShowcase({
     }
     return 'normal';
   });
+  const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('studio');
   const [controlsCollapsed, setControlsCollapsed] = useState(false);
   const [webglStatus, setWebglStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
 
   const cycleModeRef = useRef<WasherCycleMode>(cycleMode);
   const darkModeRef = useRef<boolean>(darkMode);
-  const resetCameraRef = useRef<boolean>(false);
+  const cameraAnimatingRef = useRef<boolean>(false);
+  const cameraPresetRef = useRef<CameraPresetId>('studio');
   const bubbleBoostRef = useRef<number>(0);
   const updateLedRef = useRef<((mode: WasherCycleMode) => void) | null>(null);
   const updateThemeRef = useRef<((isDark: boolean) => void) | null>(null);
@@ -241,7 +286,7 @@ export function Laundry3DShowcase({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.1;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.display = 'block';
@@ -258,9 +303,9 @@ export function Laundry3DShowcase({
     };
 
     const scene = new THREE.Scene();
-    const initialBg = darkModeRef.current ? 0x0b1220 : 0xeaf6ff;
+    const initialBg = darkModeRef.current ? 0x070e1c : 0xe8f4ff;
     scene.background = new THREE.Color(initialBg);
-    scene.fog = new THREE.FogExp2(initialBg, 0.085);
+    scene.fog = new THREE.FogExp2(initialBg, 0.08);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -270,51 +315,56 @@ export function Laundry3DShowcase({
     pmremGenerator.dispose();
     disposables.push(envTarget);
 
+    const initialCam = CAMERA_PRESETS.studio;
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 40);
-    camera.position.copy(_targetCamPos);
+    camera.position.set(...initialCam.position);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(_targetLookAt);
+    controls.target.set(...initialCam.lookAt);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
-    controls.minDistance = 2.1;
-    controls.maxDistance = 5.2;
-    controls.minPolarAngle = 0.35;
-    controls.maxPolarAngle = Math.PI / 2 - 0.08;
+    controls.minDistance = 1.5;
+    controls.maxDistance = 5.4;
+    controls.minPolarAngle = 0.28;
+    controls.maxPolarAngle = Math.PI / 2 - 0.06;
     controls.update();
 
     const onControlStart = () => {
-      resetCameraRef.current = false;
+      cameraAnimatingRef.current = false;
     };
     controls.addEventListener('start', onControlStart);
 
-    // 3-Point Warm/Cool Studio Lighting
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x64748b, 0.85);
+    // 3-Point Warm/Cool Studio Lighting + subtle magenta/indigo bounce
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x475569, 0.9);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.2);
-    keyLight.position.set(3.6, 5.2, 3.8);
+    const keyLight = new THREE.DirectionalLight(0xfff6eb, 2.25);
+    keyLight.position.set(3.8, 5.4, 3.8);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 14;
-    keyLight.shadow.camera.left = -2.5;
-    keyLight.shadow.camera.right = 2.5;
-    keyLight.shadow.camera.top = 2.5;
-    keyLight.shadow.camera.bottom = -2.5;
+    keyLight.shadow.camera.left = -2.8;
+    keyLight.shadow.camera.right = 2.8;
+    keyLight.shadow.camera.top = 2.8;
+    keyLight.shadow.camera.bottom = -2.8;
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
-    rimLight.position.set(-3.2, 2.8, -3.4);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.25);
+    rimLight.position.set(-3.4, 2.9, -3.5);
     scene.add(rimLight);
 
-    // Studio Pedestal & Ground
+    const accentFill = new THREE.DirectionalLight(0xf472b6, 0.45);
+    accentFill.position.set(2.8, 1.8, -2.5);
+    scene.add(accentFill);
+
+    // Wide Studio Floor + Tiered Plinth + Cycle-Reactive Glow Ring
     const floorMat = track(
       new THREE.MeshStandardMaterial({
-        color: darkModeRef.current ? 0x0f172a : 0xdceeff,
+        color: darkModeRef.current ? 0x0b1324 : 0xdbeeff,
         roughness: 0.78,
         metalness: 0.04,
       })
@@ -328,18 +378,32 @@ export function Laundry3DShowcase({
 
     const plinthMat = track(
       new THREE.MeshStandardMaterial({
-        color: darkModeRef.current ? 0x1e293b : 0xf8fafc,
-        roughness: 0.48,
-        metalness: 0.08,
+        color: darkModeRef.current ? 0x162238 : 0xf8fbff,
+        roughness: 0.42,
+        metalness: 0.1,
       })
     );
-    const plinthGeo = track(new THREE.CylinderGeometry(1.18, 1.24, 0.08, 48));
+    const plinthGeo = track(new THREE.CylinderGeometry(1.48, 1.56, 0.08, 56));
     const plinthMesh = new THREE.Mesh(plinthGeo, plinthMat);
     plinthMesh.position.y = -0.04;
     plinthMesh.receiveShadow = true;
     scene.add(plinthMesh);
 
-    // Soft radial contact shadow right on pedestal top
+    const plinthRingGeo = track(new THREE.TorusGeometry(1.46, 0.015, 12, 64));
+    const plinthRingMat = track(
+      new THREE.MeshStandardMaterial({
+        color: CYCLE_PROFILES[cycleModeRef.current].ringColorHex,
+        emissive: CYCLE_PROFILES[cycleModeRef.current].ringColorHex,
+        emissiveIntensity: 0.9,
+        roughness: 0.25,
+        metalness: 0.2,
+      })
+    );
+    const plinthRing = new THREE.Mesh(plinthRingGeo, plinthRingMat);
+    plinthRing.rotation.x = Math.PI / 2;
+    plinthRing.position.y = 0.002;
+    scene.add(plinthRing);
+
     const contactTex = track(createContactShadowTexture());
     const contactMat = track(
       new THREE.MeshBasicMaterial({
@@ -349,28 +413,17 @@ export function Laundry3DShowcase({
         depthWrite: false,
       })
     );
-    const contactGeo = track(new THREE.PlaneGeometry(1.75, 1.75));
-    const contactMesh = new THREE.Mesh(contactGeo, contactMat);
-    contactMesh.rotation.x = -Math.PI / 2;
-    contactMesh.position.y = 0.006;
-    scene.add(contactMesh);
-
-    // =========================================================================
-    // COMPOSITE 11-PART COMMERCIAL WASHING MACHINE GROUP (Bottom-center y = 0)
-    // =========================================================================
-    const washerGroup = new THREE.Group();
-    scene.add(washerGroup);
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    // Shared PBR materials with calibrated roughness/metalness contrast
+    // Shared PBR materials
     const cabinetMat = track(
       new THREE.MeshPhysicalMaterial({
         color: 0xf4f9ff,
-        roughness: 0.24,
+        roughness: 0.22,
         metalness: 0.06,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.18,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.16,
       })
     );
     const accentTrimMat = track(
@@ -409,7 +462,21 @@ export function Laundry3DShowcase({
       })
     );
 
-    // Part 1: 4 Rubber anti-vibration feet (sit at y = 0..0.04)
+    // =========================================================================
+    // HERO SUBJECT 1: 11-PART COMMERCIAL WASHING MACHINE (Positioned x = -0.22)
+    // =========================================================================
+    const washerAnchor = new THREE.Group();
+    washerAnchor.position.set(-0.22, 0, 0);
+    scene.add(washerAnchor);
+
+    const washerContact = new THREE.Mesh(track(new THREE.PlaneGeometry(1.55, 1.55)), contactMat);
+    washerContact.rotation.x = -Math.PI / 2;
+    washerContact.position.set(-0.22, 0.006, 0);
+    scene.add(washerContact);
+
+    const washerGroup = new THREE.Group();
+    washerAnchor.add(washerGroup);
+
     const footGeo = track(new THREE.CylinderGeometry(0.055, 0.065, 0.04, 18));
     const footCoords: [number, number][] = [
       [-0.38, -0.34],
@@ -424,7 +491,6 @@ export function Laundry3DShowcase({
       washerGroup.add(foot);
     }
 
-    // Part 2: Base kickplate plinth (y = 0.04..0.14)
     const kickGeo = track(new THREE.BoxGeometry(0.94, 0.1, 0.84));
     const kickMesh = new THREE.Mesh(kickGeo, plinthBaseMat);
     kickMesh.position.set(0, 0.09, 0);
@@ -432,8 +498,6 @@ export function Laundry3DShowcase({
     kickMesh.receiveShadow = true;
     washerGroup.add(kickMesh);
 
-    // Part 3: Split cabinet into solid rear housing + hollow-porthole front fascia
-    // so the interior stainless drum and tumbling clothes are 100% visible!
     const cabinetRearGeo = track(createRoundedCabinetGeometry(0.96, 1.24, 0.44, 0.06));
     const cabinetRearMesh = new THREE.Mesh(cabinetRearGeo, cabinetMat);
     cabinetRearMesh.position.set(0, 0.76, -0.2);
@@ -450,13 +514,11 @@ export function Laundry3DShowcase({
     cabinetFrontMesh.receiveShadow = true;
     washerGroup.add(cabinetFrontMesh);
 
-    // Part 4: Subtle sky-blue shoulder accent stripe
     const stripeGeo = track(new THREE.BoxGeometry(0.985, 0.022, 0.845));
     const stripeMesh = new THREE.Mesh(stripeGeo, accentTrimMat);
     stripeMesh.position.set(0, 1.15, 0);
     washerGroup.add(stripeMesh);
 
-    // Part 5: Glossy Top Control Console + Dynamic CanvasTexture LED Screen
     const consoleMat = track(
       new THREE.MeshStandardMaterial({
         color: 0x0f172a,
@@ -479,11 +541,7 @@ export function Laundry3DShowcase({
     ledTex.colorSpace = THREE.SRGBColorSpace;
     ledTex.anisotropy = maxAniso;
 
-    const ledMat = track(
-      new THREE.MeshBasicMaterial({
-        map: ledTex,
-      })
-    );
+    const ledMat = track(new THREE.MeshBasicMaterial({ map: ledTex }));
     const ledPlaneGeo = track(new THREE.PlaneGeometry(0.46, 0.135));
     const ledMesh = new THREE.Mesh(ledPlaneGeo, ledMat);
     ledMesh.position.set(0.18, 1.283, 0.448);
@@ -493,9 +551,9 @@ export function Laundry3DShowcase({
     updateLedRef.current = (nextMode: WasherCycleMode) => {
       drawConsoleDisplay(ledCtx, nextMode);
       ledTex.needsUpdate = true;
+      if (!inViewport) renderer.render(scene, camera);
     };
 
-    // Part 6: Detergent drawer & metallic pull handle (top-left of console)
     const drawerGeo = track(new THREE.BoxGeometry(0.2, 0.14, 0.03));
     const drawerMesh = new THREE.Mesh(drawerGeo, cabinetMat);
     drawerMesh.position.set(-0.33, 1.28, 0.438);
@@ -508,7 +566,6 @@ export function Laundry3DShowcase({
     drawerHandle.rotation.x = -0.08;
     washerGroup.add(drawerHandle);
 
-    // Part 7: Rotary Program Selector Dial + Chrome Bezel (cleanly spaced left of LED)
     const dialBezelGeo = track(new THREE.CylinderGeometry(0.056, 0.06, 0.022, 32));
     const dialBezel = new THREE.Mesh(dialBezelGeo, chromeMat);
     dialBezel.rotation.x = Math.PI / 2 - 0.08;
@@ -521,7 +578,6 @@ export function Laundry3DShowcase({
     dialKnob.position.set(-0.145, 1.28, 0.46);
     washerGroup.add(dialKnob);
 
-    // Part 8: Recessed Drum Cavity + Rotating Stainless Inner Drum + 3 Lifter Paddles
     const drumGroup = new THREE.Group();
     drumGroup.position.set(0, 0.65, 0.24);
     washerGroup.add(drumGroup);
@@ -547,7 +603,6 @@ export function Laundry3DShowcase({
     drumCap.position.z = -0.16;
     drumGroup.add(drumCap);
 
-    // 3 Drum Lifter Paddles mounted inside the rotating drum
     const paddleGeo = track(new THREE.BoxGeometry(0.05, 0.07, 0.28));
     for (let i = 0; i < 3; i++) {
       const angle = (i / 3) * Math.PI * 2;
@@ -557,15 +612,14 @@ export function Laundry3DShowcase({
       drumGroup.add(paddle);
     }
 
-    // Water swirl ring inside drum
-    const waterSwirlGeo = track(new THREE.TorusGeometry(0.27, 0.042, 16, 36));
+    const waterSwirlGeo = track(new THREE.TorusGeometry(0.27, 0.044, 16, 36));
     const waterSwirlMat = track(
       new THREE.MeshPhysicalMaterial({
         color: 0x7dd3fc,
-        roughness: 0.15,
+        roughness: 0.14,
         metalness: 0.05,
         transparent: true,
-        opacity: 0.56,
+        opacity: 0.58,
         clearcoat: 0.9,
       })
     );
@@ -573,8 +627,7 @@ export function Laundry3DShowcase({
     waterSwirl.position.set(0, -0.04, 0.05);
     drumGroup.add(waterSwirl);
 
-    // Part 9: Tumbling Colorful Laundry Garments inside the drum
-    const garmentColors = [0x38bdf8, 0xf472b6, 0xfbbf24, 0xf8fafc, 0x0ea5e9];
+    const garmentColors = [0x38bdf8, 0xf472b6, 0xfbbf24, 0xf8fafc, 0x6366f1];
     const garmentGeo = track(new THREE.TorusKnotGeometry(0.072, 0.03, 28, 8, 2, 3));
     const garmentMeshes: THREE.Mesh[] = [];
     for (let i = 0; i < garmentColors.length; i++) {
@@ -591,7 +644,6 @@ export function Laundry3DShowcase({
       garmentMeshes.push(garment);
     }
 
-    // Part 10: Door Rubber Gasket + Chrome Bezel Ring + Hinge + Latch Handle
     const gasketGeo = track(new THREE.TorusGeometry(0.365, 0.035, 18, 48));
     const gasketMesh = new THREE.Mesh(gasketGeo, rubberMat);
     gasketMesh.position.set(0, 0.65, 0.435);
@@ -613,7 +665,6 @@ export function Laundry3DShowcase({
     latchMesh.position.set(0.39, 0.65, 0.465);
     washerGroup.add(latchMesh);
 
-    // Part 11: Optical Glass Porthole Dome (click target for Raycaster!)
     const glassDomeGeo = track(
       new THREE.SphereGeometry(0.355, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.42)
     );
@@ -638,26 +689,152 @@ export function Laundry3DShowcase({
     glassDome.renderOrder = 5;
     washerGroup.add(glassDome);
 
-    // Interactive raycast proxy on the washer door
-    const clickTargets: THREE.Object3D[] = [glassDome, doorBezel];
+    // =========================================================================
+    // HERO SUBJECT 2: COMPOSITE WOVEN LAUNDRY BASKET + FOLDED TOWELS (x = 0.72)
+    // =========================================================================
+    const basketGroup = new THREE.Group();
+    basketGroup.position.set(0.72, 0, -0.14);
+    scene.add(basketGroup);
+
+    const basketContact = new THREE.Mesh(track(new THREE.PlaneGeometry(0.86, 0.86)), contactMat);
+    basketContact.rotation.x = -Math.PI / 2;
+    basketContact.position.set(0.72, 0.006, -0.14);
+    scene.add(basketContact);
+
+    const wovenTex = track(createWovenBasketTexture());
+    wovenTex.anisotropy = maxAniso;
+    const basketMat = track(
+      new THREE.MeshStandardMaterial({
+        map: wovenTex,
+        color: 0xffffff,
+        roughness: 0.82,
+        metalness: 0.02,
+        side: THREE.DoubleSide,
+      })
+    );
+    const basketBodyGeo = track(new THREE.CylinderGeometry(0.28, 0.21, 0.42, 28, 1, false));
+    const basketBody = new THREE.Mesh(basketBodyGeo, basketMat);
+    basketBody.position.y = 0.21;
+    basketBody.castShadow = true;
+    basketBody.receiveShadow = true;
+    basketGroup.add(basketBody);
+
+    const basketRimGeo = track(new THREE.TorusGeometry(0.28, 0.024, 14, 32));
+    const basketRimMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xc29860,
+        roughness: 0.6,
+        metalness: 0.06,
+      })
+    );
+    const basketRim = new THREE.Mesh(basketRimGeo, basketRimMat);
+    basketRim.rotation.x = Math.PI / 2;
+    basketRim.position.y = 0.42;
+    basketGroup.add(basketRim);
+
+    // Folded towels nestled in the basket (with staggered colors)
+    const towelSpecs = [
+      { y: 0.44, rotY: 0.2, color: 0x7dd3fc },
+      { y: 0.49, rotY: -0.35, color: 0xf9a8d4 },
+      { y: 0.54, rotY: 0.12, color: 0xfef3c7 },
+    ];
+    const towelGeo = track(createRoundedCabinetGeometry(0.32, 0.055, 0.22, 0.015));
+    towelSpecs.forEach((spec) => {
+      const tMat = track(
+        new THREE.MeshStandardMaterial({
+          color: spec.color,
+          roughness: 0.9,
+          metalness: 0.01,
+        })
+      );
+      const towel = new THREE.Mesh(towelGeo, tMat);
+      towel.position.y = spec.y;
+      towel.rotation.y = spec.rotY;
+      towel.castShadow = true;
+      basketGroup.add(towel);
+    });
 
     // =========================================================================
-    // INSTANCED 3D IRIDESCENT SOAP BUBBLES (28 instances)
+    // HERO SUBJECT 3: ARTISAN PERFUME & DETERGENT FLACON (x = 0.64, z = 0.36)
     // =========================================================================
-    const BUBBLE_COUNT = 28;
-    const bubbleGeo = track(new THREE.SphereGeometry(0.045, 18, 14));
+    const flaconGroup = new THREE.Group();
+    flaconGroup.position.set(0.64, 0, 0.36);
+    scene.add(flaconGroup);
+
+    const flaconContact = new THREE.Mesh(track(new THREE.PlaneGeometry(0.42, 0.42)), contactMat);
+    flaconContact.rotation.x = -Math.PI / 2;
+    flaconContact.position.set(0.64, 0.006, 0.36);
+    scene.add(flaconContact);
+
+    const flaconProfile = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.11, 0.0),
+      new THREE.Vector2(0.125, 0.04),
+      new THREE.Vector2(0.125, 0.25),
+      new THREE.Vector2(0.085, 0.33),
+      new THREE.Vector2(0.045, 0.36),
+      new THREE.Vector2(0.045, 0.41),
+      new THREE.Vector2(0.0, 0.41),
+    ];
+    const flaconBodyGeo = track(new THREE.LatheGeometry(flaconProfile, 28));
+    const flaconBodyMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: 0x38bdf8,
+        roughness: 0.14,
+        metalness: 0.06,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.08,
+      })
+    );
+    const flaconBody = new THREE.Mesh(flaconBodyGeo, flaconBodyMat);
+    flaconBody.castShadow = true;
+    flaconGroup.add(flaconBody);
+
+    const flaconCollarGeo = track(new THREE.CylinderGeometry(0.05, 0.05, 0.045, 24));
+    const flaconCollar = new THREE.Mesh(flaconCollarGeo, chromeMat);
+    flaconCollar.position.y = 0.42;
+    flaconGroup.add(flaconCollar);
+
+    const flaconNozzleGeo = track(new THREE.BoxGeometry(0.09, 0.025, 0.032));
+    const flaconNozzle = new THREE.Mesh(flaconNozzleGeo, chromeMat);
+    flaconNozzle.position.set(-0.025, 0.455, 0);
+    flaconGroup.add(flaconNozzle);
+
+    const labelTex = track(createFlaconLabelTexture());
+    labelTex.anisotropy = maxAniso;
+    const labelGeo = track(new THREE.CylinderGeometry(0.127, 0.127, 0.14, 24, 1, true, -0.75, 1.5));
+    const labelMat = track(
+      new THREE.MeshStandardMaterial({
+        map: labelTex,
+        color: 0xffffff,
+        roughness: 0.45,
+        metalness: 0.05,
+      })
+    );
+    const labelMesh = new THREE.Mesh(labelGeo, labelMat);
+    labelMesh.position.y = 0.15;
+    labelMesh.rotation.y = 0.35;
+    flaconGroup.add(labelMesh);
+
+    const clickTargets: THREE.Object3D[] = [glassDome, doorBezel, flaconBody];
+
+    // =========================================================================
+    // INSTANCED 3D IRIDESCENT SOAP BUBBLES (32 instances)
+    // =========================================================================
+    const BUBBLE_COUNT = 32;
+    const bubbleGeo = track(new THREE.SphereGeometry(0.042, 16, 12));
     const bubbleMat = track(
       new THREE.MeshPhysicalMaterial({
         color: 0x7dd3fc,
         emissive: 0x38bdf8,
-        emissiveIntensity: 0.14,
+        emissiveIntensity: 0.16,
         roughness: 0.05,
         metalness: 0.05,
         clearcoat: 1.0,
         iridescence: 1.0,
         iridescenceIOR: 1.33,
         transparent: true,
-        opacity: 0.52,
+        opacity: 0.56,
         depthWrite: false,
       })
     );
@@ -669,29 +846,28 @@ export function Laundry3DShowcase({
     const bubbleSeeds: BubbleSeed[] = [];
     for (let i = 0; i < BUBBLE_COUNT; i++) {
       const angle = (i / BUBBLE_COUNT) * Math.PI * 2 + (i % 3) * 0.4;
-      const dist = 0.65 + (i % 5) * 0.14;
+      const dist = 0.72 + (i % 5) * 0.16;
       bubbleSeeds.push({
         x: Math.cos(angle) * dist,
-        y: 0.15 + ((i * 0.19) % 1.85),
+        y: 0.14 + ((i * 0.18) % 1.9),
         z: Math.sin(angle) * dist,
-        baseScale: 0.55 + (i % 4) * 0.32,
+        baseScale: 0.52 + (i % 4) * 0.3,
         phase: i * 0.73,
-        speedMul: 0.75 + (i % 3) * 0.28,
+        speedMul: 0.72 + (i % 3) * 0.28,
       });
     }
 
-    // Theme reactivity (Light / Dark mode)
     updateThemeRef.current = (isDark: boolean) => {
-      const bgHex = isDark ? 0x0b1220 : 0xeaf6ff;
+      const bgHex = isDark ? 0x070e1c : 0xe8f4ff;
       (scene.background as THREE.Color).setHex(bgHex);
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.setHex(bgHex);
       }
-      floorMat.color.setHex(isDark ? 0x0f172a : 0xdceeff);
-      plinthMat.color.setHex(isDark ? 0x1e293b : 0xf8fafc);
+      floorMat.color.setHex(isDark ? 0x0b1324 : 0xdbeeff);
+      plinthMat.color.setHex(isDark ? 0x162238 : 0xf8fbff);
+      renderer.render(scene, camera);
     };
 
-    // Raycaster pointer interaction (click washer door to cycle mode & burst bubbles)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -701,7 +877,7 @@ export function Laundry3DShowcase({
     };
     const onPointerUp = (e: PointerEvent) => {
       const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (moveDist > 6) return; // Dragged OrbitControls, not a click
+      if (moveDist > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -715,7 +891,6 @@ export function Laundry3DShowcase({
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
 
-    // ResizeObserver for crisp responsive viewport
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
@@ -724,10 +899,10 @@ export function Laundry3DShowcase({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      renderer.render(scene, camera);
     });
     resizeObserver.observe(container);
 
-    // WebGL context loss safety
     const onContextLost = (e: Event) => {
       e.preventDefault();
       setWebglStatus('fallback');
@@ -744,22 +919,29 @@ export function Laundry3DShowcase({
 
     setWebglStatus('ready');
 
-    // Animation loop with software-WebGL afterDraw pacing using performance.now()
     const startMs = performance.now();
     let lastMs = startMs;
     let frameId = 0;
     let disposed = false;
+    let inViewport = true;
+    let loopRunning = false;
     let currentOmega = CYCLE_PROFILES[cycleModeRef.current].targetAngularSpeed;
     let drumAngle = 0;
 
     function afterDraw(cb: () => void) {
-      if (disposed) return;
+      if (disposed || !inViewport) {
+        loopRunning = false;
+        return;
+      }
       const gl = renderer.getContext() as WebGL2RenderingContext;
       if (typeof gl.fenceSync === 'function') {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         gl.flush();
         const poll = () => {
-          if (disposed) return;
+          if (disposed || !inViewport) {
+            loopRunning = false;
+            return;
+          }
           const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
           if (status === gl.UNSIGNALED) {
             frameId = window.setTimeout(poll, 5);
@@ -779,7 +961,6 @@ export function Laundry3DShowcase({
       currentOmega = stepAngularSpeed(currentOmega, profile.targetAngularSpeed, delta);
       drumAngle += currentOmega * delta;
 
-      // Rotate inner drum & program dial
       drumGroup.rotation.z = drumAngle;
       waterSwirl.rotation.z = -drumAngle * 0.45;
       dialKnob.rotation.y = THREE.MathUtils.damp(
@@ -789,12 +970,18 @@ export function Laundry3DShowcase({
         delta
       );
 
-      // Subtle authentic cabinet micro-vibration proportional to spin speed
+      // Smoothly color-grade the plinth LED ring toward active wash cycle color
+      _ringTargetColor.setHex(profile.ringColorHex);
+      plinthRingMat.color.lerp(_ringTargetColor, Math.min(1, delta * 5));
+      plinthRingMat.emissive.lerp(_ringTargetColor, Math.min(1, delta * 5));
+
       const vibAmp = currentOmega > 0.5 ? Math.min(0.0045, currentOmega * 0.00045) : 0;
       washerGroup.position.x = Math.sin(elapsed * 32) * vibAmp;
       washerGroup.rotation.z = Math.cos(elapsed * 26) * vibAmp * 0.6;
 
-      // Tumble colorful garments inside drum cavity (centered at y = 0.65, z = 0.24)
+      // Subtle floating reaction on flacon when bubbles burst
+      flaconGroup.position.y = bubbleBoostRef.current * 0.025 * Math.sin(elapsed * 12);
+
       for (let i = 0; i < garmentMeshes.length; i++) {
         const g = garmentMeshes[i];
         const orbit = computeGarmentOrbit(
@@ -808,7 +995,6 @@ export function Laundry3DShowcase({
         g.rotation.set(orbit.rotX, orbit.rotZ * 0.5, orbit.rotZ);
       }
 
-      // Decay bubble boost & advance 28 instanced soap bubbles
       bubbleBoostRef.current = THREE.MathUtils.damp(bubbleBoostRef.current, 0, 2.5, delta);
       const speedMul = 1 + bubbleBoostRef.current * 1.4;
 
@@ -825,7 +1011,9 @@ export function Laundry3DShowcase({
 
         const swayX = seed.x + Math.sin(elapsed * 1.2 + seed.phase) * 0.09;
         const swayZ = seed.z + Math.cos(elapsed * 1.0 + seed.phase) * 0.09;
-        const pulse = seed.baseScale * (1 + Math.sin(elapsed * 2.2 + seed.phase) * 0.12 + bubbleBoostRef.current * 0.25);
+        const pulse =
+          seed.baseScale *
+          (1 + Math.sin(elapsed * 2.2 + seed.phase) * 0.12 + bubbleBoostRef.current * 0.25);
 
         _pos.set(swayX, seed.y, swayZ);
         _quat.identity();
@@ -835,15 +1023,24 @@ export function Laundry3DShowcase({
       }
       bubbleInstanced.instanceMatrix.needsUpdate = true;
 
-      // Smooth camera reset transition when requested
-      if (resetCameraRef.current) {
-        const dampAlpha = 1 - Math.exp(-5.5 * delta);
-        camera.position.lerp(_targetCamPos, dampAlpha);
-        controls.target.lerp(_targetLookAt, dampAlpha);
-        if (camera.position.distanceTo(_targetCamPos) < 0.015) {
-          camera.position.copy(_targetCamPos);
-          controls.target.copy(_targetLookAt);
-          resetCameraRef.current = false;
+      if (cameraAnimatingRef.current) {
+        const preset = CAMERA_PRESETS[cameraPresetRef.current];
+        const nextPos = stepDampedCoord(
+          [camera.position.x, camera.position.y, camera.position.z],
+          preset.position,
+          delta,
+          5.8
+        );
+        const nextLook = stepDampedCoord(
+          [controls.target.x, controls.target.y, controls.target.z],
+          preset.lookAt,
+          delta,
+          5.8
+        );
+        camera.position.set(...nextPos.coords);
+        controls.target.set(...nextLook.coords);
+        if (nextPos.settled && nextLook.settled) {
+          cameraAnimatingRef.current = false;
         }
       }
 
@@ -851,7 +1048,10 @@ export function Laundry3DShowcase({
     }
 
     function tick() {
-      if (disposed) return;
+      if (disposed || !inViewport) {
+        loopRunning = false;
+        return;
+      }
       const now = performance.now();
       const rawDelta = (now - lastMs) / 1000;
       lastMs = now;
@@ -868,19 +1068,46 @@ export function Laundry3DShowcase({
       }
     }
 
-    // Initial synchronous draw then kick off paced loop
+    function startLoop() {
+      if (disposed || loopRunning || !inViewport) return;
+      loopRunning = true;
+      lastMs = performance.now();
+      renderer.render(scene, camera);
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    }
+
+    // Pause WebGL render loop cleanly when scrolled out of viewport
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        inViewport = entry.isIntersecting;
+        if (inViewport) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(frameId);
+          clearTimeout(frameId);
+          loopRunning = false;
+        }
+      },
+      { threshold: 0.05 }
+    );
+    intersectionObserver.observe(container);
+
     updateScene(0.016, 0);
     renderer.render(scene, camera);
-    if (isSoftwareGl) {
-      afterDraw(tick);
-    } else {
-      frameId = requestAnimationFrame(tick);
-    }
+    startLoop();
 
     return () => {
       disposed = true;
+      loopRunning = false;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       controls.removeEventListener('start', onControlStart);
       controls.dispose();
@@ -895,8 +1122,15 @@ export function Laundry3DShowcase({
     };
   }, []);
 
+  const handleSelectPreset = (preset: CameraPresetId) => {
+    setCameraPreset(preset);
+    cameraPresetRef.current = preset;
+    cameraAnimatingRef.current = true;
+    bubbleBoostRef.current = 0.4;
+  };
+
   const handleResetView = () => {
-    resetCameraRef.current = true;
+    handleSelectPreset('studio');
     bubbleBoostRef.current = 0.6;
   };
 
@@ -904,15 +1138,17 @@ export function Laundry3DShowcase({
     <div
       data-testid="laundry-3d-canvas"
       data-cycle-mode={cycleMode}
+      data-camera-preset={cameraPreset}
       data-webgl-ready={webglStatus}
-      className="relative h-full min-h-[420px] w-full overflow-hidden rounded-3xl border border-slate-200 bg-sky-50 shadow-sm lg:min-h-[470px] dark:border-slate-800 dark:bg-slate-900"
+      className="relative h-full min-h-[440px] w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-sky-50 shadow-lg shadow-sky-900/5 lg:min-h-[500px] dark:border-slate-700/70 dark:bg-slate-950 dark:shadow-sky-950/30"
     >
-      {/* Isolated WebGL canvas mount point */}
-      <div ref={mountRef} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" />
+      <div
+        ref={mountRef}
+        className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
+      />
 
-      {/* Graceful styled fallback if WebGL is unavailable */}
       {webglStatus === 'fallback' && (
-        <div className="relative z-10 flex h-full min-h-[420px] flex-col items-center justify-center bg-gradient-to-br from-sky-100 via-white to-pink-50 p-6 text-center dark:from-slate-900 dark:to-slate-800">
+        <div className="relative z-10 flex h-full min-h-[440px] flex-col items-center justify-center bg-gradient-to-br from-sky-100 via-white to-pink-50 p-6 text-center dark:from-slate-900 dark:to-slate-800">
           {fallbackImageUrl ? (
             <img
               src={fallbackImageUrl}
@@ -926,17 +1162,40 @@ export function Laundry3DShowcase({
         </div>
       )}
 
-      {/* Minimal Top-Left Corner Caption (Unobtrusive, No Pulsating Dots, No Backdrop-Blur) */}
-      <div className="pointer-events-none absolute top-4 left-4 z-10 rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2 shadow-xs dark:border-slate-700/80 dark:bg-slate-900/90">
-        <p className="font-display text-xs font-bold text-slate-900 dark:text-white">
-          Simulasi Mesin Cuci 3D
-        </p>
-        <p className="text-[11px] text-slate-600 dark:text-slate-300">
-          Seret untuk memutar · Klik pintu drum
-        </p>
+      {/* Top Overlay Bar: Flex layout prevents any overlap between caption and camera controls */}
+      <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex flex-wrap items-start justify-between gap-2">
+        <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-3 py-1.5 shadow-xs dark:border-slate-700/80 dark:bg-slate-900/95">
+          <p className="font-heading text-xs font-bold text-slate-900 dark:text-white">
+            Studio Laundry 3D
+          </p>
+          <p className="text-[11px] text-slate-600 dark:text-slate-300">
+            Seret putar · Klik mesin
+          </p>
+        </div>
+
+        <div className="pointer-events-auto hidden items-center gap-0.5 rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xs sm:flex dark:border-slate-700/80 dark:bg-slate-900/95">
+          <Camera className="ml-1.5 mr-1 h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+          {CAMERA_PRESET_ORDER.map((presetId) => {
+            const active = cameraPreset === presetId;
+            return (
+              <button
+                key={presetId}
+                type="button"
+                onClick={() => handleSelectPreset(presetId)}
+                className={`rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                {CAMERA_PRESETS[presetId].label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Unified Collapsible Bottom Control Dock (Zero Viewport Occlusion, Solid rgba without backdrop-filter) */}
+      {/* Collapsible Bottom Control Dock */}
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-col items-center gap-1.5">
         <button
           type="button"

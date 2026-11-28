@@ -11,9 +11,11 @@ import {
   Sun,
   Moon,
   Sparkles,
+  CheckCircle2,
 } from 'lucide-react';
 import type { User, UserRole } from '../types/laundry';
 import { FloatingBubblesLayer, SmilingLaundryMascot } from './MascotBubble';
+import { TiltCard } from './TiltCard';
 
 const ROLE_OPTIONS: {
   role: UserRole;
@@ -187,14 +189,21 @@ export function AuthPage({
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-sky-50 via-white to-pink-50/40 px-4 py-8 sm:px-6 lg:px-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className="bg-grade-hero relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-8">
       <FloatingBubblesLayer />
+
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-sky-300/25 blur-3xl dark:bg-sky-700/20"
+        animate={{ scale: [1, 1.07, 1], opacity: [0.45, 0.7, 0.45] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE_SMOOTH }}
-        className="relative z-10 mx-auto max-w-xl"
+        transition={{ duration: 0.42, ease: EASE_SMOOTH }}
+        className="relative z-10 mx-auto max-w-5xl"
       >
         <div className="mb-6 flex items-center justify-between">
           <motion.button
@@ -203,7 +212,7 @@ export function AuthPage({
             whileHover={{ x: -2 }}
             whileTap={{ scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-4 py-2 text-sm font-medium text-slate-700 backdrop-blur-sm transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-4 py-2 text-sm font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white dark:border-slate-800 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
             Kembali ke Beranda
@@ -213,466 +222,518 @@ export function AuthPage({
             type="button"
             onClick={onToggleDarkMode}
             aria-label="Ubah tema warna"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3.5 py-2 text-xs font-medium text-slate-700 backdrop-blur-sm transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-xs font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white dark:border-slate-800 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
             {darkMode ? 'Mode Terang' : 'Mode Gelap'}
           </button>
         </div>
 
-        <div className="rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-sm backdrop-blur-md sm:p-8 dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="mb-6 flex items-center gap-3.5 border-b border-slate-100 pb-5 dark:border-slate-800">
-            <SmilingLaundryMascot className="h-14 w-14 shrink-0" />
-            <div>
-              <h1 className="font-display text-2xl font-bold text-sky-600 dark:text-sky-400">
-                Hura Hura Laundry
-              </h1>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Cucian Bersih, Hati Hura Hura!
-              </p>
-            </div>
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          {/* Left Interactive 3D Showcase Brand Card (Desktop) */}
+          <div className="hidden lg:col-span-5 lg:flex">
+            <TiltCard
+              initialAnimate
+              maxTilt={5.5}
+              glowColor="rgba(56, 189, 248, 0.22)"
+              className="flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-sky-200/60 bg-gradient-to-br from-sky-600 via-sky-700 to-indigo-800 p-8 text-white shadow-xl shadow-sky-900/20 dark:border-sky-800/60 dark:from-sky-900 dark:via-slate-900 dark:to-indigo-950"
+            >
+              <div>
+                <div className="flex items-center gap-4">
+                  <SmilingLaundryMascot className="animate-gentle-bob h-16 w-16 shrink-0" />
+                  <div>
+                    <p className="font-display text-2xl font-bold tracking-tight">
+                      Hura Hura Laundry
+                    </p>
+                    <p className="text-xs font-medium text-sky-100/90">
+                      Cucian Bersih, Hati Hura Hura!
+                    </p>
+                  </div>
+                </div>
+
+                <h2 className="font-heading mt-8 text-2xl font-bold leading-snug text-white">
+                  Satu Portal untuk Pelanggan, Supplier, Admin &amp; Owner
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-sky-100/85">
+                  Pantau progres cucian real-time, kelola pasokan bahan baku, hingga analisis titik
+                  impas dan utilitas mesin secara otomatis.
+                </p>
+
+                <ul className="mt-7 space-y-3.5 text-sm text-sky-50">
+                  {[
+                    'Pelacakan 6 tahap cucian & invoice digital otomatis',
+                    'Pendaftaran Pembeli & Supplier langsung tersimpan di Cloud',
+                    'Kontrol stok bahan EOQ & jadwal karyawan terintegrasi',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-8 border-t border-white/15 pt-5 text-xs text-sky-100/80">
+                Sleman, Yogyakarta · Buka Setiap Hari 07:00 – 21:00
+              </div>
+            </TiltCard>
           </div>
 
-          {pendingGoogleEmail ? (
-            <motion.form
-              key="google-onboarding"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              onSubmit={handleGoogleOnboardingSubmit}
-              className="space-y-4"
-            >
-              <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-900 dark:bg-sky-950/40">
-                <p className="text-sm font-bold text-sky-900 dark:text-sky-200">
-                  Lengkapi Profil Cloud ({pendingGoogleEmail})
-                </p>
-                <p className="mt-1 text-xs text-sky-700 dark:text-sky-300">
-                  Pilih peran Anda untuk menyimpan data secara real-time di Firebase Firestore.
+          {/* Right Auth Form Card */}
+          <div className="surface-card rounded-3xl border border-slate-200/85 p-6 backdrop-blur-xl sm:p-8 lg:col-span-7 dark:border-slate-800/85">
+            <div className="mb-6 flex items-center gap-3.5 border-b border-slate-200/80 pb-5 lg:hidden dark:border-slate-800">
+              <SmilingLaundryMascot className="h-14 w-14 shrink-0" />
+              <div>
+                <h1 className="font-display text-2xl font-bold text-sky-600 dark:text-sky-400">
+                  Hura Hura Laundry
+                </h1>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Cucian Bersih, Hati Hura Hura!
                 </p>
               </div>
+            </div>
 
-              {errorMsg && (
-                <div
-                  role="alert"
-                  className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
-                >
-                  {errorMsg}
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setGoogleRole('pembeli')}
-                  className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
-                    googleRole === 'pembeli'
-                      ? 'border-sky-600 bg-sky-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                  }`}
-                >
-                  <UserCheck className="h-4 w-4" />
-                  Pembeli
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGoogleRole('supplier')}
-                  className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
-                    googleRole === 'supplier'
-                      ? 'border-pink-600 bg-pink-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                  }`}
-                >
-                  <Truck className="h-4 w-4" />
-                  Supplier
-                </button>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="google-phone"
-                  className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                >
-                  Nomor HP / WhatsApp
-                </label>
-                <input
-                  id="google-phone"
-                  type="tel"
-                  value={googlePhone}
-                  onChange={(e) => setGooglePhone(e.target.value)}
-                  placeholder="0857xxxxxxxx"
-                  className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="google-extra"
-                  className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                >
-                  {googleRole === 'pembeli' ? 'Alamat Antar-Jemput' : 'Nama Perusahaan Supplier'}
-                </label>
-                <input
-                  id="google-extra"
-                  type="text"
-                  value={googleExtra}
-                  onChange={(e) => setGoogleExtra(e.target.value)}
-                  placeholder={
-                    googleRole === 'pembeli' ? 'Jl. Nologaten, Sleman' : 'CV Wangi Sentosa'
-                  }
-                  className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => void onCancelGoogleSignup()}
-                  className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={googleLoading}
-                  className="flex-1 rounded-2xl bg-sky-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-sky-700 disabled:opacity-60"
-                >
-                  {googleLoading ? 'Menyimpan...' : 'Simpan & Masuk'}
-                </button>
-              </div>
-            </motion.form>
-          ) : (
-            <>
-              <motion.button
-                type="button"
-                disabled={googleLoading}
-                onClick={() => void onGoogleLogin()}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.16, ease: EASE_SMOOTH }}
-                className="mb-5 flex w-full items-center justify-center gap-2.5 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:from-sky-700 hover:to-blue-700 disabled:opacity-60"
+            {pendingGoogleEmail ? (
+              <motion.form
+                key="google-onboarding"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                onSubmit={handleGoogleOnboardingSubmit}
+                className="space-y-4"
               >
-                <Sparkles className="h-4 w-4 text-amber-300" />
-                {googleLoading ? 'Menghubungkan ke Google...' : 'Masuk dengan Google (Firebase Cloud)'}
-              </motion.button>
+                <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 dark:border-sky-900 dark:bg-sky-950/40">
+                  <p className="text-sm font-bold text-sky-900 dark:text-sky-200">
+                    Lengkapi Profil Cloud ({pendingGoogleEmail})
+                  </p>
+                  <p className="mt-1 text-xs text-sky-700 dark:text-sky-300">
+                    Pilih peran Anda untuk menyimpan data secara real-time di Firebase Firestore.
+                  </p>
+                </div>
 
-              <div className="relative mb-5 flex items-center justify-center">
-                <div className="h-px w-full bg-slate-200 dark:bg-slate-800" />
-                <span className="bg-white px-3 text-xs font-medium text-slate-500 whitespace-nowrap dark:bg-slate-900 dark:text-slate-400">
-                  atau masuk / daftar dengan Email &amp; Password
-                </span>
-                <div className="h-px w-full bg-slate-200 dark:bg-slate-800" />
-              </div>
-
-              <div className="relative flex items-center gap-2 rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    setErrorMsg('');
-                  }}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-                    mode === 'login'
-                      ? 'text-sky-700 dark:text-sky-300'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                  }`}
-                >
-                  {mode === 'login' && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm dark:bg-slate-900"
-                    />
-                  )}
-                  <LogIn className="h-4 w-4" />
-                  Masuk
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('register');
-                    setErrorMsg('');
-                  }}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-                    mode === 'register'
-                      ? 'text-sky-700 dark:text-sky-300'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                  }`}
-                >
-                  {mode === 'register' && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm dark:bg-slate-900"
-                    />
-                  )}
-                  <UserPlus className="h-4 w-4" />
-                  Daftar Pembeli / Supplier
-                </button>
-              </div>
-
-              {errorMsg && (
-                <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  role="alert"
-                  className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
-                >
-                  {errorMsg}
-                </motion.div>
-              )}
-
-              <AnimatePresence mode="wait" initial={false}>
-                {mode === 'login' ? (
-                  <motion.form
-                    key="login-form"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 10 }}
-                    transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                    onSubmit={handleLoginSubmit}
-                    className="mt-6 space-y-5"
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
                   >
-                    <div>
-                      <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                        Pilih Peran Pengguna
-                      </label>
-                      <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                        {ROLE_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.role}
-                            type="button"
-                            onClick={() => setSelectedRole(opt.role)}
-                            className={`relative z-10 flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-3 text-xs font-semibold transition-colors dark:border-slate-700 ${
-                              selectedRole === opt.role
-                                ? 'text-white'
-                                : 'bg-white text-slate-700 hover:border-sky-400 dark:bg-slate-800 dark:text-slate-200'
-                            }`}
-                          >
-                            {selectedRole === opt.role && (
-                              <motion.span
-                                layoutId="auth-role-pill"
-                                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                                className="absolute -inset-px -z-10 rounded-2xl border border-sky-600 bg-sky-600 shadow-sm"
-                              />
-                            )}
-                            {opt.icon}
-                            <span>{opt.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    {errorMsg}
+                  </div>
+                )}
 
-                    <div>
-                      <label
-                        htmlFor="login-username"
-                        className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                      >
-                        Username atau Email
-                      </label>
-                      <input
-                        id="login-username"
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="Masukkan username atau email Anda"
-                        className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setGoogleRole('pembeli')}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
+                      googleRole === 'pembeli'
+                        ? 'border-sky-600 bg-gradient-to-r from-sky-600 to-indigo-600 text-white'
+                        : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    <UserCheck className="h-4 w-4" />
+                    Pembeli
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGoogleRole('supplier')}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
+                      googleRole === 'supplier'
+                        ? 'border-pink-600 bg-gradient-to-r from-pink-600 to-rose-600 text-white'
+                        : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    <Truck className="h-4 w-4" />
+                    Supplier
+                  </button>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="google-phone"
+                    className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                  >
+                    Nomor HP / WhatsApp
+                  </label>
+                  <input
+                    id="google-phone"
+                    type="tel"
+                    value={googlePhone}
+                    onChange={(e) => setGooglePhone(e.target.value)}
+                    placeholder="0857xxxxxxxx"
+                    className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="google-extra"
+                    className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                  >
+                    {googleRole === 'pembeli' ? 'Alamat Antar-Jemput' : 'Nama Perusahaan Supplier'}
+                  </label>
+                  <input
+                    id="google-extra"
+                    type="text"
+                    value={googleExtra}
+                    onChange={(e) => setGoogleExtra(e.target.value)}
+                    placeholder={
+                      googleRole === 'pembeli' ? 'Jl. Nologaten, Sleman' : 'CV Wangi Sentosa'
+                    }
+                    className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => void onCancelGoogleSignup()}
+                    className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={googleLoading}
+                    className="flex-1 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:from-sky-500 hover:to-indigo-500 disabled:opacity-60"
+                  >
+                    {googleLoading ? 'Menyimpan...' : 'Simpan & Masuk'}
+                  </button>
+                </div>
+              </motion.form>
+            ) : (
+              <>
+                <motion.button
+                  type="button"
+                  disabled={googleLoading}
+                  onClick={() => void onGoogleLogin()}
+                  whileHover={{ y: -1, scale: 1.005 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                  className="mb-5 flex w-full items-center justify-center gap-2.5 rounded-2xl border border-sky-300/60 bg-gradient-to-r from-sky-600 via-sky-600 to-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-sky-600/20 transition-all hover:from-sky-500 hover:to-indigo-500 disabled:opacity-60"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-300" />
+                  {googleLoading ? 'Menghubungkan ke Google...' : 'Masuk dengan Google (Firebase Cloud)'}
+                </motion.button>
+
+                <div className="relative mb-5 flex items-center justify-center">
+                  <div className="h-px w-full bg-slate-200 dark:bg-slate-800" />
+                  <span className="bg-transparent px-3 text-xs font-medium text-slate-500 whitespace-nowrap dark:text-slate-400">
+                    atau masuk / daftar dengan Email &amp; Password
+                  </span>
+                  <div className="h-px w-full bg-slate-200 dark:bg-slate-800" />
+                </div>
+
+                <div className="relative flex items-center gap-2 rounded-2xl bg-slate-100/90 p-1.5 dark:bg-slate-800/80">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('login');
+                      setErrorMsg('');
+                    }}
+                    className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                      mode === 'login'
+                        ? 'text-sky-700 dark:text-sky-300'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                    }`}
+                  >
+                    {mode === 'login' && (
+                      <motion.span
+                        layoutId="auth-mode-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm dark:bg-slate-900"
                       />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="login-password"
-                        className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                      >
-                        Password
-                      </label>
-                      <input
-                        id="login-password"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Masukkan password Anda"
-                        className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                    )}
+                    <LogIn className="h-4 w-4" />
+                    Masuk
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('register');
+                      setErrorMsg('');
+                    }}
+                    className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                      mode === 'register'
+                        ? 'text-sky-700 dark:text-sky-300'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                    }`}
+                  >
+                    {mode === 'register' && (
+                      <motion.span
+                        layoutId="auth-mode-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm dark:bg-slate-900"
                       />
-                    </div>
+                    )}
+                    <UserPlus className="h-4 w-4" />
+                    Daftar Pembeli / Supplier
+                  </button>
+                </div>
 
-                    <motion.button
-                      type="submit"
-                      disabled={submitting}
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
-                      className="w-full rounded-2xl bg-sky-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-sky-700 disabled:opacity-60"
+                {errorMsg && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    role="alert"
+                    className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
+                  >
+                    {errorMsg}
+                  </motion.div>
+                )}
+
+                <AnimatePresence mode="wait" initial={false}>
+                  {mode === 'login' ? (
+                    <motion.form
+                      key="login-form"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                      onSubmit={handleLoginSubmit}
+                      className="mt-6 space-y-5"
                     >
-                      {submitting
-                        ? 'Memproses...'
-                        : `Masuk sebagai ${ROLE_OPTIONS.find((r) => r.role === selectedRole)?.label}`}
-                    </motion.button>
-                  </motion.form>
-                ) : (
-                  <motion.form
-                    key="register-form"
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                    onSubmit={handleRegisterSubmit}
-                    className="mt-6 space-y-4"
-                  >
-                    <div>
-                      <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                        Daftar Sebagai
-                      </span>
-                      <div className="mt-2 grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setRegRole('pembeli')}
-                          className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
-                            regRole === 'pembeli'
-                              ? 'border-sky-600 bg-sky-600 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                          }`}
-                        >
-                          <UserCheck className="h-4 w-4" />
-                          Pembeli Baru
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRegRole('supplier')}
-                          className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
-                            regRole === 'supplier'
-                              ? 'border-pink-600 bg-pink-600 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                          }`}
-                        >
-                          <Truck className="h-4 w-4" />
-                          Supplier Bahan
-                        </button>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                          Pilih Peran Pengguna
+                        </label>
+                        <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                          {ROLE_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.role}
+                              type="button"
+                              onClick={() => setSelectedRole(opt.role)}
+                              className={`relative z-10 flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-3 text-xs font-semibold transition-colors dark:border-slate-700 ${
+                                selectedRole === opt.role
+                                  ? 'text-white'
+                                  : 'bg-white/90 text-slate-700 hover:border-sky-400 dark:bg-slate-800/80 dark:text-slate-200'
+                              }`}
+                            >
+                              {selectedRole === opt.role && (
+                                <motion.span
+                                  layoutId="auth-role-pill"
+                                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                  className="absolute -inset-px -z-10 rounded-2xl border border-sky-500 bg-gradient-to-br from-sky-600 to-indigo-600 shadow-sm"
+                                />
+                              )}
+                              {opt.icon}
+                              <span>{opt.label}</span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label
-                          htmlFor="reg-name"
+                          htmlFor="login-username"
                           className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
                         >
-                          Nama Lengkap
+                          Username atau Email
                         </label>
                         <input
-                          id="reg-name"
+                          id="login-username"
                           type="text"
-                          value={regName}
-                          onChange={(e) => setRegName(e.target.value)}
-                          placeholder="Contoh: Dina Mariana"
-                          className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          placeholder="Masukkan username atau email Anda"
+                          className="mt-1.5 w-full rounded-2xl border border-slate-300/90 bg-white px-4 py-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950/90 dark:text-white"
                         />
                       </div>
-                      <div>
-                        <label
-                          htmlFor="reg-phone"
-                          className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                        >
-                          Nomor HP / WhatsApp
-                        </label>
-                        <input
-                          id="reg-phone"
-                          type="tel"
-                          value={regPhone}
-                          onChange={(e) => setRegPhone(e.target.value)}
-                          placeholder="0857xxxxxxxx"
-                          className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label
-                          htmlFor="reg-username"
-                          className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                        >
-                          Username
-                        </label>
-                        <input
-                          id="reg-username"
-                          type="text"
-                          value={regUsername}
-                          onChange={(e) => setRegUsername(e.target.value)}
-                          placeholder="Username unik"
-                          className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="reg-password"
+                          htmlFor="login-password"
                           className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
                         >
                           Password
                         </label>
                         <input
-                          id="reg-password"
+                          id="login-password"
                           type="password"
-                          value={regPassword}
-                          onChange={(e) => setRegPassword(e.target.value)}
-                          placeholder="Minimal 6 karakter"
-                          className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Masukkan password Anda"
+                          className="mt-1.5 w-full rounded-2xl border border-slate-300/90 bg-white px-4 py-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950/90 dark:text-white"
                         />
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="reg-email"
-                          className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                        >
-                          Email Aktif (untuk Login)
-                        </label>
-                        <input
-                          id="reg-email"
-                          type="email"
-                          value={regEmail}
-                          onChange={(e) => setRegEmail(e.target.value)}
-                          placeholder="nama@gmail.com"
-                          className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="reg-extra"
-                          className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-                        >
-                          {regRole === 'pembeli' ? 'Alamat Antar-Jemput' : 'Nama Perusahaan Supplier'}
-                        </label>
-                        <input
-                          id="reg-extra"
-                          type="text"
-                          value={regExtra}
-                          onChange={(e) => setRegExtra(e.target.value)}
-                          placeholder={
-                            regRole === 'pembeli' ? 'Jl. Nologaten, Sleman' : 'CV Maju Bersih'
-                          }
-                          className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                        />
-                      </div>
-                    </div>
-
-                    <motion.button
-                      type="submit"
-                      disabled={submitting}
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
-                      className="w-full rounded-2xl bg-sky-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-sky-700 disabled:opacity-60"
+                      <motion.button
+                        type="submit"
+                        disabled={submitting}
+                        whileHover={{ y: -1, scale: 1.005 }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                        className="w-full rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:from-sky-500 hover:to-indigo-500 disabled:opacity-60"
+                      >
+                        {submitting
+                          ? 'Memproses...'
+                          : `Masuk sebagai ${ROLE_OPTIONS.find((r) => r.role === selectedRole)?.label}`}
+                      </motion.button>
+                    </motion.form>
+                  ) : (
+                    <motion.form
+                      key="register-form"
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                      onSubmit={handleRegisterSubmit}
+                      className="mt-6 space-y-4"
                     >
-                      {submitting ? 'Menyimpan ke Database...' : 'Daftar & Masuk Otomatis'}
-                    </motion.button>
-                  </motion.form>
-                )}
-              </AnimatePresence>
-            </>
-          )}
+                      <div>
+                        <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                          Daftar Sebagai
+                        </span>
+                        <div className="mt-2 grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setRegRole('pembeli')}
+                            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
+                              regRole === 'pembeli'
+                                ? 'border-sky-600 bg-gradient-to-r from-sky-600 to-indigo-600 text-white'
+                                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                            }`}
+                          >
+                            <UserCheck className="h-4 w-4" />
+                            Pembeli Baru
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRegRole('supplier')}
+                            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${
+                              regRole === 'supplier'
+                                ? 'border-pink-600 bg-gradient-to-r from-pink-600 to-rose-600 text-white'
+                                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                            }`}
+                          >
+                            <Truck className="h-4 w-4" />
+                            Supplier Bahan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="reg-name"
+                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                          >
+                            Nama Lengkap
+                          </label>
+                          <input
+                            id="reg-name"
+                            type="text"
+                            value={regName}
+                            onChange={(e) => setRegName(e.target.value)}
+                            placeholder="Contoh: Dina Mariana"
+                            className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="reg-phone"
+                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                          >
+                            Nomor HP / WhatsApp
+                          </label>
+                          <input
+                            id="reg-phone"
+                            type="tel"
+                            value={regPhone}
+                            onChange={(e) => setRegPhone(e.target.value)}
+                            placeholder="0857xxxxxxxx"
+                            className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="reg-username"
+                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                          >
+                            Username
+                          </label>
+                          <input
+                            id="reg-username"
+                            type="text"
+                            value={regUsername}
+                            onChange={(e) => setRegUsername(e.target.value)}
+                            placeholder="Username unik"
+                            className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="reg-password"
+                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                          >
+                            Password
+                          </label>
+                          <input
+                            id="reg-password"
+                            type="password"
+                            value={regPassword}
+                            onChange={(e) => setRegPassword(e.target.value)}
+                            placeholder="Minimal 6 karakter"
+                            className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="reg-email"
+                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                          >
+                            Email Aktif (untuk Login)
+                          </label>
+                          <input
+                            id="reg-email"
+                            type="email"
+                            value={regEmail}
+                            onChange={(e) => setRegEmail(e.target.value)}
+                            placeholder="nama@gmail.com"
+                            className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="reg-extra"
+                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                          >
+                            {regRole === 'pembeli' ? 'Alamat Antar-Jemput' : 'Nama Perusahaan Supplier'}
+                          </label>
+                          <input
+                            id="reg-extra"
+                            type="text"
+                            value={regExtra}
+                            onChange={(e) => setRegExtra(e.target.value)}
+                            placeholder={
+                              regRole === 'pembeli' ? 'Jl. Nologaten, Sleman' : 'CV Maju Bersih'
+                            }
+                            className="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <motion.button
+                        type="submit"
+                        disabled={submitting}
+                        whileHover={{ y: -1, scale: 1.005 }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                        className="w-full rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:from-sky-500 hover:to-indigo-500 disabled:opacity-60"
+                      >
+                        {submitting ? 'Menyimpan ke Database...' : 'Daftar & Masuk Otomatis'}
+                      </motion.button>
+                    </motion.form>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+          </div>
         </div>
       </motion.div>
     </div>

@@ -324,7 +324,7 @@ export function OwnerIETab({
 
       {/* 10. KPI Dashboard Hijau/Kuning/Merah */}
       {show('kpi') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             KPI Operasional (Indikator Hijau / Kuning / Merah)
           </h3>
@@ -352,7 +352,7 @@ export function OwnerIETab({
 
       {/* 1. Manajemen Persediaan (EOQ, Safety Stock, ROP) */}
       {show('persediaan') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <div>
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -413,7 +413,7 @@ export function OwnerIETab({
 
       {/* 2. Perencanaan Kapasitas */}
       {show('kapasitas') && (
-        <div className="grid grid-cols-1 gap-6 rounded-3xl border border-slate-200 bg-white p-6 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid grid-cols-1 gap-6 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
           <div className="space-y-4 lg:col-span-6">
             <div>
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -518,7 +518,7 @@ export function OwnerIETab({
 
       {/* 3. Analisis Antrian (Model M/M/c) */}
       {show('antrian') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             03. Analisis Antrian Model M/M/c (Multi-Server Laundry)
           </h3>
@@ -619,7 +619,7 @@ export function OwnerIETab({
 
       {/* 4. Peramalan Permintaan */}
       {show('peramalan') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -687,7 +687,7 @@ export function OwnerIETab({
 
       {/* 5. Analisis Pareto (Aturan 80/20) */}
       {show('pareto') && (
-        <div className="grid grid-cols-1 gap-6 rounded-3xl border border-slate-200 bg-white p-6 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid grid-cols-1 gap-6 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
           <div className="lg:col-span-7">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               05. Analisis Pareto Layanan Paling Menguntungkan (80/20)
@@ -734,7 +734,7 @@ export function OwnerIETab({
 
       {/* 6. Pengukuran Kinerja (OEE, Lead Time, Produktivitas, Keterlambatan) */}
       {show('kinerja') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             06. Pengukuran Kinerja Operasional (OEE & Produktivitas)
           </h3>
@@ -770,7 +770,7 @@ export function OwnerIETab({
 
       {/* 7. Pengendalian Kualitas (p-Control Chart) */}
       {show('kualitas') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             07. Pengendalian Kualitas (Komplain, Rework & p-Control Chart)
           </h3>
@@ -806,7 +806,7 @@ export function OwnerIETab({
 
       {/* 8. Analisis Biaya Aktual vs Standar */}
       {show('biaya') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             08. Analisis Biaya (Biaya Aktual vs Standar & Varians)
           </h3>
@@ -858,7 +858,7 @@ export function OwnerIETab({
 
       {/* 9. Penjadwalan Produksi (FCFS / SPT / EDD) */}
       {show('penjadwalan') && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">

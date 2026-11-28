@@ -177,7 +177,7 @@ export function PembeliView({
             {services.map((svc) => (
               <div
                 key={svc.id}
-                className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                className="flex flex-col justify-between surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
               >
                 <div>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -219,7 +219,7 @@ export function PembeliView({
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleOrderSubmit}
-            className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+            className="space-y-5 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
           >
             <div>
               <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
@@ -340,7 +340,7 @@ export function PembeliView({
           </form>
 
           {/* Order Summary Card */}
-          <div className="h-fit rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="h-fit surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
               Ringkasan Biaya & Estimasi
             </h3>
@@ -413,7 +413,7 @@ export function PembeliView({
           </div>
 
           {activeOrders.length === 0 ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
               <Sparkles className="mx-auto h-10 w-10 text-sky-500" />
               <p className="font-display mt-3 text-lg font-bold text-slate-900 dark:text-white">
                 Tidak Ada Pesanan Aktif
@@ -439,7 +439,7 @@ export function PembeliView({
                 return (
                   <div
                     key={order.id}
-                    className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+                    className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
                   >
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
@@ -551,7 +551,7 @@ export function PembeliView({
             {PAYMENT_METHODS.map((pm) => (
               <div
                 key={pm.method}
-                className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
               >
                 <CreditCard className="h-6 w-6 text-sky-600 dark:text-sky-400" />
                 <h3 className="font-display mt-3 text-base font-bold text-slate-900 dark:text-white">
@@ -564,7 +564,7 @@ export function PembeliView({
             ))}
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Tagihan Belum Dibayar ({unpaidOrders.length})
             </h3>
@@ -608,7 +608,7 @@ export function PembeliView({
             )}
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Semua Invoice Pesanan
             </h3>
@@ -689,7 +689,7 @@ export function PembeliView({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-x-auto surface-card rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -755,7 +755,7 @@ export function PembeliView({
           aria-label="Simulasi Pembayaran"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-full max-w-md surface-card rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
                 Pembayaran {payModalOrder.invoiceNumber}
@@ -866,7 +866,7 @@ export function PembeliView({
           aria-label="Invoice Pesanan"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-7 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-full max-w-lg surface-card rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-start justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
               <div>
                 <h3 className="font-display text-2xl font-bold text-sky-600 dark:text-sky-400">

@@ -109,7 +109,7 @@ export function SupplierView({
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+            className="space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-300">
@@ -285,7 +285,7 @@ export function SupplierView({
             </button>
           </form>
 
-          <div className="h-fit rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="h-fit surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
               Ringkasan Nilai Pengiriman
             </h3>
@@ -346,7 +346,7 @@ export function SupplierView({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-x-auto surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">

@@ -168,7 +168,7 @@ export function OwnerView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Total Omzet Pesanan
               </p>
@@ -180,7 +180,7 @@ export function OwnerView({
               </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Laba Bersih</p>
               <p
                 className={`font-mono-num mt-2 text-2xl font-bold ${
@@ -196,7 +196,7 @@ export function OwnerView({
               </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Jumlah Pesanan
               </p>
@@ -209,7 +209,7 @@ export function OwnerView({
               </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Pelanggan Terdaftar
               </p>
@@ -222,7 +222,7 @@ export function OwnerView({
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Grafik Tren Omzet & Volume Pesanan (8 Minggu Terakhir)
             </h3>
@@ -253,7 +253,7 @@ export function OwnerView({
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Laporan Laba Rugi */}
-            <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900">
+            <div className="space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Struktur Laba Rugi & Titik Impas
               </h3>
@@ -344,7 +344,7 @@ export function OwnerView({
             </div>
 
             {/* Input Biaya Tetap & Variabel */}
-            <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Input Biaya Tetap & Variabel
               </h3>
@@ -479,7 +479,7 @@ export function OwnerView({
           </div>
 
           {/* Margin Keuntungan per Layanan */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Margin Keuntungan per Layanan
             </h3>
@@ -595,7 +595,7 @@ export function OwnerView({
       {/* 5. Manajemen Karyawan & Jadwal Shift */}
       {activeTab === 'karyawan' && (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2.5">
               <Users className="h-6 w-6 text-sky-600 dark:text-sky-400" />
               <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
@@ -666,7 +666,7 @@ export function OwnerView({
 
           <form
             onSubmit={handleEmployeeSubmit}
-            className="h-fit space-y-3.5 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
+            className="h-fit space-y-3.5 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
           >
             <h3 className="font-display flex items-center gap-2 text-lg font-bold">
               <Plus className="h-5 w-5 text-sky-600 dark:text-sky-400" />
@@ -764,7 +764,7 @@ export function OwnerView({
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveSettings}
-            className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900"
+            className="space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-center gap-2.5">
               <Settings className="h-6 w-6 text-sky-600 dark:text-sky-400" />
@@ -882,7 +882,7 @@ export function OwnerView({
           </form>
 
           <div className="space-y-4 lg:col-span-4">
-            <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Sinkronisasi Firebase Cloud
               </h3>
@@ -902,7 +902,7 @@ export function OwnerView({
               </button>
             </div>
 
-            <div className="h-fit space-y-4 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="h-fit space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Reset Data Simulasi
               </h3>

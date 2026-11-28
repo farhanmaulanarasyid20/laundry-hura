@@ -2,12 +2,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  :root {
+    --hh-canvas: #f4f8ff;
+    --hh-surface: rgba(255, 255, 255, 0.86);
+    --hh-border: rgba(148, 163, 184, 0.24);
+    --hh-glow-sky: rgba(56, 189, 248, 0.2);
+    --hh-glow-indigo: rgba(99, 102, 241, 0.14);
+    --hh-glow-pink: rgba(244, 114, 182, 0.14);
   }
 
-  h1, h2, h3, .font-display {
-    font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  .dark {
+    --hh-canvas: #060b16;
+    --hh-surface: rgba(15, 23, 42, 0.82);
+    --hh-border: rgba(148, 163, 184, 0.14);
+    --hh-glow-sky: rgba(56, 189, 248, 0.18);
+    --hh-glow-indigo: rgba(99, 102, 241, 0.16);
+    --hh-glow-pink: rgba(236, 72, 153, 0.12);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--hh-canvas);
+  }
+
+  h1, .font-display {
+    font-family: 'Fredoka', 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  }
+
+  h2, h3, .font-heading {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .font-mono-num {
@@ -18,6 +42,70 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Curated atmospheric color grading backdrops (Light & Dark parity) */
+.bg-grade-hero {
+  background-color: #f3f8ff;
+  background-image:
+    radial-gradient(62% 58% at 14% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 68%),
+    radial-gradient(52% 54% at 88% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 66%),
+    radial-gradient(46% 48% at 76% 88%, rgba(244, 114, 182, 0.14) 0%, transparent 65%),
+    linear-gradient(160deg, #f8fbff 0%, #eef5ff 52%, #fdf7fb 100%);
+}
+
+.dark .bg-grade-hero {
+  background-color: #060b16;
+  background-image:
+    radial-gradient(60% 56% at 14% 12%, rgba(14, 165, 233, 0.2) 0%, transparent 68%),
+    radial-gradient(50% 52% at 88% 18%, rgba(99, 102, 241, 0.22) 0%, transparent 68%),
+    radial-gradient(44% 46% at 74% 88%, rgba(236, 72, 153, 0.14) 0%, transparent 66%),
+    linear-gradient(160deg, #070d1b 0%, #0a1224 55%, #0e1326 100%);
+}
+
+.bg-grade-section {
+  background-color: #f6faff;
+  background-image:
+    radial-gradient(55% 45% at 85% 12%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+    radial-gradient(45% 45% at 10% 85%, rgba(244, 114, 182, 0.08) 0%, transparent 65%);
+}
+
+.dark .bg-grade-section {
+  background-color: #070d19;
+  background-image:
+    radial-gradient(55% 45% at 85% 12%, rgba(56, 189, 248, 0.11) 0%, transparent 65%),
+    radial-gradient(45% 45% at 10% 85%, rgba(99, 102, 241, 0.11) 0%, transparent 65%);
+}
+
+.bg-grade-app {
+  background-color: #f3f7fe;
+  background-image:
+    radial-gradient(50% 42% at 8% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 70%),
+    radial-gradient(45% 40% at 95% 4%, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+}
+
+.dark .bg-grade-app {
+  background-color: #060b16;
+  background-image:
+    radial-gradient(50% 42% at 8% 0%, rgba(14, 165, 233, 0.13) 0%, transparent 70%),
+    radial-gradient(45% 40% at 95% 4%, rgba(99, 102, 241, 0.13) 0%, transparent 70%);
+}
+
+/* Tactile modern elevated card surface with hairline specular edge */
+.surface-card {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 251, 255, 0.92) 100%);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -16px rgba(14, 116, 144, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .surface-card {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.9) 0%, rgba(11, 18, 34, 0.94) 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 16px 36px -18px rgba(2, 132, 199, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 @keyframes floatBubble {

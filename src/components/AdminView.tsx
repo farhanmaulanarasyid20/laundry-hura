@@ -212,7 +212,7 @@ export function AdminView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Masuk Harian / Mingguan / Bulanan
               </p>
@@ -222,7 +222,7 @@ export function AdminView({
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Pesanan tercatat</p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Pesanan Aktif Diproses
               </p>
@@ -232,7 +232,7 @@ export function AdminView({
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Sedang dikerjakan</p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Pesanan Terlambat
               </p>
@@ -250,7 +250,7 @@ export function AdminView({
               </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Supplier Bahan Masuk
               </p>
@@ -262,7 +262,7 @@ export function AdminView({
               </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Total Omzet Pesanan
               </p>
@@ -276,7 +276,7 @@ export function AdminView({
           </div>
 
           {/* Active & Late Orders Timestamp Table */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Waktu Masuk & Target Selesai Pesanan Aktif
             </h3>
@@ -377,7 +377,7 @@ export function AdminView({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-x-auto surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -481,7 +481,7 @@ export function AdminView({
               return (
                 <div
                   key={svc.id}
-                  className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                  className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex items-start justify-between">
                     <div>
@@ -566,7 +566,7 @@ export function AdminView({
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Antrean Verifikasi Pengiriman Bahan
             </h3>
@@ -641,7 +641,7 @@ export function AdminView({
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h3 className="font-display flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
               <PackageCheck className="h-5 w-5 text-sky-600 dark:text-sky-400" />
               Stok Bahan Baku Saat Ini
@@ -683,7 +683,7 @@ export function AdminView({
       {/* Tab: Kelola Pengguna */}
       {activeTab === 'pengguna' && (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
                 Daftar Pengguna Sistem
@@ -749,7 +749,7 @@ export function AdminView({
 
           <form
             onSubmit={handleAddUserSubmit}
-            className="h-fit space-y-4 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
+            className="h-fit space-y-4 surface-card rounded-3xl border border-slate-200/80 bg-white p-6 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
           >
             <h3 className="font-display flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
               <Plus className="h-5 w-5 text-sky-600 dark:text-sky-400" />
@@ -887,17 +887,17 @@ export function AdminView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs text-slate-500 dark:text-slate-400">Jumlah Pesanan</p>
               <p className="font-mono-num mt-1 text-2xl font-bold">{reportOrders.length}</p>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs text-slate-500 dark:text-slate-400">Total Pendapatan</p>
               <p className="font-mono-num mt-1 text-2xl font-bold text-sky-600 dark:text-sky-400">
                 {formatRupiah(reportOrders.reduce((s, o) => s + o.totalPrice, 0))}
               </p>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs text-slate-500 dark:text-slate-400">Sudah Lunas</p>
               <p className="font-mono-num mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {reportOrders.filter((o) => o.paymentStatus === 'Lunas').length} pesanan
@@ -905,7 +905,7 @@ export function AdminView({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-x-auto surface-card rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -950,7 +950,7 @@ export function AdminView({
           aria-label="Detail Pesanan"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-full max-w-md surface-card rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold">
                 Detail {detailOrder.invoiceNumber}
