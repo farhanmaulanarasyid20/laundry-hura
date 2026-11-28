@@ -1,0 +1,600 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna terautentikasi di Hura Hura Laundry (Pembeli, Supplier, Admin, Owner).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "role": {
+          "type": "string",
+          "enum": ["pembeli", "supplier", "admin", "owner"]
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "name", "username", "role", "phone", "email", "active", "createdAt"]
+    },
+    "AdminRoleRecord": {
+      "title": "AdminRoleRecord",
+      "description": "Daftar otorisasi resmi Admin dan Owner untuk RBAC sisi server.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "owner"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "role", "email", "name", "grantedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Katalog layanan laundry beserta tarif, biaya variabel, dan estimasi pengerjaan.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["kg", "pcs", "pasang", "m²"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "variableCostPerUnit": {
+          "type": "number"
+        },
+        "estimatedHours": {
+          "type": "number"
+        },
+        "processingHoursPerUnit": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Kiloan", "Satuan", "Khusus"]
+        },
+        "popular": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "name", "unit", "price", "variableCostPerUnit", "estimatedHours", "processingHoursPerUnit", "description", "category"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pesanan laundry pelanggan lengkap dengan status progres, pembayaran, dan estimasi selesai.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "pickupDelivery": {
+          "type": "boolean"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "totalPrice": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Diterima", "Dicuci", "Dikeringkan", "Disetrika", "Siap Diambil", "Selesai"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Transfer Bank", "E-Wallet", "QRIS", "Bayar di Tempat"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Belum Bayar", "Lunas"]
+        },
+        "paidAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "estimatedDoneAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "isRework": {
+          "type": "boolean"
+        },
+        "hasComplaint": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "invoiceNumber",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "serviceId",
+        "serviceName",
+        "unit",
+        "quantity",
+        "unitPrice",
+        "pickupDelivery",
+        "deliveryFee",
+        "totalPrice",
+        "notes",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "createdAt",
+        "estimatedDoneAt"
+      ]
+    },
+    "MaterialItem": {
+      "title": "MaterialItem",
+      "description": "Data persediaan bahan baku laundry untuk perhitungan EOQ, Safety Stock, dan ROP.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "stock": {
+          "type": "number"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "dailyUsageAvg": {
+          "type": "number"
+        },
+        "dailyUsageStd": {
+          "type": "number"
+        },
+        "leadTimeDays": {
+          "type": "number"
+        },
+        "orderingCost": {
+          "type": "number"
+        },
+        "holdingCostPerYear": {
+          "type": "number"
+        },
+        "supplierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "supplierName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lastUpdated": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "unit",
+        "stock",
+        "unitPrice",
+        "dailyUsageAvg",
+        "dailyUsageStd",
+        "leadTimeDays",
+        "orderingCost",
+        "holdingCostPerYear",
+        "supplierId",
+        "supplierName",
+        "lastUpdated"
+      ]
+    },
+    "SupplierShipment": {
+      "title": "SupplierShipment",
+      "description": "Pengiriman bahan baku dari supplier yang memerlukan persetujuan admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "batchNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "supplierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "supplierName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "materialId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "materialName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "totalValue": {
+          "type": "number"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu", "Disetujui", "Ditolak"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "batchNumber",
+        "supplierId",
+        "supplierName",
+        "materialName",
+        "quantity",
+        "unit",
+        "unitPrice",
+        "totalValue",
+        "deliveryDate",
+        "status"
+      ]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Data karyawan operasional dan jadwal shift.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "position": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Pagi (07:00 - 15:00)", "Siang (13:00 - 21:00)", "Full Shift (08:00 - 17:00)"]
+        },
+        "workDays": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "monthlySalary": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Cuti"]
+        }
+      },
+      "required": ["id", "name", "position", "shift", "workDays", "phone", "monthlySalary", "status"]
+    },
+    "WeeklyDemandPoint": {
+      "title": "WeeklyDemandPoint",
+      "description": "Rekap permintaan mingguan dan tingkat cacat pengendalian kualitas.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weekLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "ordersCount": {
+          "type": "number"
+        },
+        "revenue": {
+          "type": "number"
+        },
+        "defectCount": {
+          "type": "number"
+        },
+        "sampleSize": {
+          "type": "number"
+        }
+      },
+      "required": ["id", "weekLabel", "ordersCount", "revenue", "defectCount", "sampleSize"]
+    },
+    "PublicSettings": {
+      "title": "PublicSettings",
+      "description": "Informasi toko publik untuk landing page dan tarif antar-jemput.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "operatingHours": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "taxRatePct": {
+          "type": "number"
+        },
+        "serviceLevelZ": {
+          "type": "number"
+        }
+      },
+      "required": ["storeName", "tagline", "address", "phone", "deliveryFee", "operatingHours", "taxRatePct", "serviceLevelZ"]
+    },
+    "OperationalConfigDoc": {
+      "title": "OperationalConfigDoc",
+      "description": "Dokumen konfigurasi biaya operasional dan kapasitas mesin teknik industri.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["costs", "capacity"]
+        },
+        "payload": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["kind", "payload", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna Hura Hura Laundry (akses pribadi atau Admin/Owner)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRoleRecord" },
+      "description": "Dokumen verifikasi peran Admin/Owner untuk penegakan RBAC sisi server."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Katalog layanan publik dan tarif per unit."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Daftar transaksi pesanan laundry milik pelanggan."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/MaterialItem" },
+      "description": "Persediaan bahan baku laundry dan parameter EOQ."
+    },
+    "/shipments/{shipmentId}": {
+      "schema": { "$ref": "#/entities/SupplierShipment" },
+      "description": "Riwayat pengiriman bahan baku oleh supplier."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Daftar karyawan dan jadwal shift (khusus Admin/Owner)."
+    },
+    "/weeklyHistory/{weekId}": {
+      "schema": { "$ref": "#/entities/WeeklyDemandPoint" },
+      "description": "Data historis permintaan mingguan untuk peramalan dan control chart."
+    },
+    "/publicSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PublicSettings" },
+      "description": "Pengaturan toko publik (alamat Yogyakarta, kontak, biaya antar-jemput)."
+    },
+    "/configs/{configId}": {
+      "schema": { "$ref": "#/entities/OperationalConfigDoc" },
+      "description": "Konfigurasi biaya tetap/HPP dan kapasitas mesin Teknik Industri (khusus Owner/Admin)."
+    }
+  }
+}

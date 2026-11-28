@@ -1,0 +1,6 @@
+{
+  "name": "Hura Hura Laundry",
+  "description": "Sistem manajemen laundry lengkap dengan analisis Teknik Industri — Cucian Bersih, Hati Hura Hura!",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
