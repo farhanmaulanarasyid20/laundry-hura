@@ -13,9 +13,8 @@
    - Non-owner users can never create, modify, or delete documents in `/admins/{adminId}`.
 
 3. **Order Integrity (`orders/{orderId}`)**:
-   - Customer order creation enforces `customerId == request.auth.uid`, initial `status == 'Diterima'`, initial `paymentStatus == 'Belum Bayar'`, `quantity > 0`, `totalPrice >= 0`, and verified existence of `services/{serviceId}`.
-   - Customers can only update `paymentMethod`, `paymentStatus` (`Belum Bayar -> Lunas`), and `paidAt` on their own unpaid orders. They cannot forge order status (`Selesai`), unit price, or another customer's order.
-   - Only Admin/Owner can advance `status` or modify pricing/quality flags (`isRework`, `hasComplaint`).
+   - Customer order creation enforces `customerId == request.auth.uid`, initial `status == 'Diterima'`, initial `paymentStatus == 'Belum Bayar'`, verified existence of `services/{serviceId}` with matching `unitPrice`, and `totalPrice >= deliveryFee`.
+   - Customers can only update `paymentMethod` on their own unpaid, uncompleted orders (`paymentStatus` must remain `'Belum Bayar'`). Only verified Admin/Owner can mark an order `Lunas`, set `paidAt`, advance `status`, or modify quality flags (`isRework`, `hasComplaint`).
 
 4. **Shipment Workflow & Terminal State Locking (`shipments/{shipmentId}`)**:
    - Suppliers can create shipments only with `supplierId == request.auth.uid` and `status == 'Menunggu'`.

@@ -134,8 +134,12 @@ export function AuthPage({
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!regName.trim() || !regUsername.trim() || !regPassword || !regPhone.trim()) {
-      setErrorMsg('Nama lengkap, username, password, dan nomor HP wajib diisi.');
+    if (!regName.trim() || !regUsername.trim() || !regEmail.trim() || !regPassword || !regPhone.trim()) {
+      setErrorMsg('Nama lengkap, username, email aktif, password, dan nomor HP wajib diisi.');
+      return;
+    }
+    if (!regEmail.includes('@') || !regEmail.includes('.')) {
+      setErrorMsg('Masukkan format email aktif yang valid (contoh: nama@gmail.com).');
       return;
     }
     if (regPassword.length < 6) {
@@ -155,7 +159,7 @@ export function AuthPage({
         password: regPassword,
         role: regRole,
         phone: regPhone.trim(),
-        email: regEmail.trim() || `${regUsername.trim()}@hurahura.id`,
+        email: regEmail.trim().toLowerCase(),
         address: regRole === 'pembeli' ? regExtra.trim() : undefined,
         companyName: regRole === 'supplier' ? regExtra.trim() || regName.trim() : undefined,
       });
@@ -623,7 +627,7 @@ export function AuthPage({
                           htmlFor="reg-email"
                           className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
                         >
-                          Email
+                          Email Aktif (untuk Login)
                         </label>
                         <input
                           id="reg-email"

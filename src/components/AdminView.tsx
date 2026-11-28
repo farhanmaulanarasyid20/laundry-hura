@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   Download,
@@ -76,11 +76,19 @@ export function AdminView({
       state.services.map((s) => [s.id, { price: String(s.price), hours: String(s.estimatedHours) }])
     )
   );
+  useEffect(() => {
+    setEditingPrices(
+      Object.fromEntries(
+        state.services.map((s) => [s.id, { price: String(s.price), hours: String(s.estimatedHours) }])
+      )
+    );
+  }, [state.services]);
 
   // Users management state
   const [userRoleFilter, setUserRoleFilter] = useState<'semua' | UserRole>('semua');
   const [newUserName, setNewUserName] = useState('');
   const [newUsername, setNewUsername] = useState('');
+  const [newUserEmail, setNewUserEmail] = useState('');
   const [newUserPass, setNewUserPass] = useState('123');
   const [newUserRole, setNewUserRole] = useState<UserRole>('pembeli');
   const [newUserPhone, setNewUserPhone] = useState('');
@@ -180,10 +188,11 @@ export function AdminView({
       password: newUserPass,
       role: newUserRole,
       phone: newUserPhone.trim(),
-      email: `${newUsername.trim()}@hurahura.id`,
+      email: newUserEmail.trim() || `${newUsername.trim()}@hurahura.id`,
     });
     setNewUserName('');
     setNewUsername('');
+    setNewUserEmail('');
     setNewUserPhone('');
     onNotify('success', `Pengguna baru "${newUserName.trim()}" ditambahkan.`);
   };
@@ -710,7 +719,10 @@ export function AdminView({
                     .map((u) => (
                       <tr key={u.id}>
                         <td className="py-3 font-semibold">{u.name}</td>
-                        <td className="font-mono-num py-3 text-xs">{u.username}</td>
+                        <td className="font-mono-num py-3 text-xs">
+                          <div>{u.username}</div>
+                          <div className="text-[11px] text-slate-400">{u.email}</div>
+                        </td>
                         <td className="py-3 capitalize">{u.role}</td>
                         <td className="font-mono-num py-3 text-xs text-slate-600 dark:text-slate-300">
                           {u.phone}
@@ -795,6 +807,19 @@ export function AdminView({
                   <option value="admin">Admin</option>
                 </select>
               </div>
+            </div>
+            <div>
+              <label htmlFor="nu-email" className="block text-xs font-semibold">
+                Email (Opsional)
+              </label>
+              <input
+                id="nu-email"
+                type="email"
+                value={newUserEmail}
+                onChange={(e) => setNewUserEmail(e.target.value)}
+                placeholder="nama@gmail.com"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+              />
             </div>
             <div>
               <label htmlFor="nu-phone" className="block text-xs font-semibold">

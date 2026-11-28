@@ -316,43 +316,103 @@ export async function seedFirestoreIfEmpty(currentUser: User): Promise<boolean> 
   if (inFlightSeedPromise) return inFlightSeedPromise;
 
   inFlightSeedPromise = (async () => {
-    let servicesEmpty = false;
-    let ordersEmpty = false;
+    let existingServices: Set<string> = new Set();
+    let existingUsers: Set<string> = new Set();
+    let existingMaterials: Set<string> = new Set();
+    let existingShipments: Set<string> = new Set();
+    let existingEmployees: Set<string> = new Set();
+    let existingWeekly: Set<string> = new Set();
+    let existingOrders: Set<string> = new Set();
+    let hasStoreSettings = false;
+    let hasCostsConfig = false;
+    let hasCapacityConfig = false;
+
     try {
-      const [servicesSnap, ordersSnap] = await Promise.all([
+      const [
+        servicesSnap,
+        usersSnap,
+        materialsSnap,
+        shipmentsSnap,
+        employeesSnap,
+        weeklySnap,
+        ordersSnap,
+        settingsSnap,
+        costsSnap,
+        capacitySnap,
+      ] = await Promise.all([
         getDocs(collection(db, 'services')),
+        getDocs(collection(db, 'users')),
+        getDocs(collection(db, 'materials')),
+        getDocs(collection(db, 'shipments')),
+        getDocs(collection(db, 'employees')),
+        getDocs(collection(db, 'weeklyHistory')),
         getDocs(collection(db, 'orders')),
+        getDoc(doc(db, 'publicSettings', 'store')),
+        getDoc(doc(db, 'configs', 'costs')),
+        getDoc(doc(db, 'configs', 'capacity')),
       ]);
-      servicesEmpty = servicesSnap.empty;
-      ordersEmpty = ordersSnap.empty;
+
+      existingServices = new Set(servicesSnap.docs.map((d) => d.id));
+      existingUsers = new Set(usersSnap.docs.map((d) => d.id));
+      existingMaterials = new Set(materialsSnap.docs.map((d) => d.id));
+      existingShipments = new Set(shipmentsSnap.docs.map((d) => d.id));
+      existingEmployees = new Set(employeesSnap.docs.map((d) => d.id));
+      existingWeekly = new Set(weeklySnap.docs.map((d) => d.id));
+      existingOrders = new Set(ordersSnap.docs.map((d) => d.id));
+      hasStoreSettings = settingsSnap.exists();
+      hasCostsConfig = costsSnap.exists();
+      hasCapacityConfig = capacitySnap.exists();
     } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'services');
+      handleFirestoreError(error, OperationType.LIST, 'seed-check');
     }
 
-    if (!servicesEmpty && !ordersEmpty) return false;
-
     const seed = createSeedState();
+    const missingServices = seed.services.filter((s) => !existingServices.has(s.id));
+    const missingUsers = seed.users.filter((u) => !existingUsers.has(u.id));
+    const missingMaterials = seed.materials.filter((m) => !existingMaterials.has(m.id));
+    const missingShipments = seed.shipments.filter((sh) => !existingShipments.has(sh.id));
+    const missingEmployees = seed.employees.filter((e) => !existingEmployees.has(e.id));
+    const missingWeeks = seed.weeklyHistory
+      .map((wk, index) => ({ id: `week-${index + 1}`, wk }))
+      .filter(({ id }) => !existingWeekly.has(id));
+    const missingOrders = seed.orders.filter((o) => !existingOrders.has(o.id));
 
-    if (servicesEmpty) {
+    const hasBaseWrites =
+      missingServices.length > 0 ||
+      missingUsers.length > 0 ||
+      missingMaterials.length > 0 ||
+      missingShipments.length > 0 ||
+      missingEmployees.length > 0 ||
+      missingWeeks.length > 0 ||
+      !hasStoreSettings ||
+      !hasCostsConfig ||
+      !hasCapacityConfig;
+
+    if (!hasBaseWrites && missingOrders.length === 0) {
+      return false;
+    }
+
+    if (hasBaseWrites) {
       const baseBatch = writeBatch(db);
-      seed.services.forEach((svc) => {
+      missingServices.forEach((svc) => {
         baseBatch.set(doc(db, 'services', svc.id), toFirestoreServicePayload(svc));
       });
-      seed.users.forEach((usr) => {
+      missingUsers.forEach((usr) => {
         baseBatch.set(doc(db, 'users', usr.id), toFirestoreUserPayload(usr, true));
       });
-      baseBatch.set(doc(db, 'publicSettings', 'store'), toFirestoreSettingsPayload(seed.settings));
-      seed.materials.forEach((mat) => {
+      if (!hasStoreSettings) {
+        baseBatch.set(doc(db, 'publicSettings', 'store'), toFirestoreSettingsPayload(seed.settings));
+      }
+      missingMaterials.forEach((mat) => {
         baseBatch.set(doc(db, 'materials', mat.id), toFirestoreMaterialPayload(mat));
       });
-      seed.shipments.forEach((shp) => {
+      missingShipments.forEach((shp) => {
         baseBatch.set(doc(db, 'shipments', shp.id), toFirestoreShipmentPayload(shp));
       });
-      seed.employees.forEach((emp) => {
+      missingEmployees.forEach((emp) => {
         baseBatch.set(doc(db, 'employees', emp.id), toFirestoreEmployeePayload(emp));
       });
-      seed.weeklyHistory.forEach((wk, index) => {
-        const id = `week-${index + 1}`;
+      missingWeeks.forEach(({ id, wk }) => {
         baseBatch.set(doc(db, 'weeklyHistory', id), {
           id,
           weekLabel: clampString(wk.weekLabel, 40),
@@ -363,16 +423,20 @@ export async function seedFirestoreIfEmpty(currentUser: User): Promise<boolean> 
           updatedAt: serverTimestamp(),
         });
       });
-      baseBatch.set(doc(db, 'configs', 'costs'), {
-        kind: 'costs',
-        payload: seed.costs,
-        updatedAt: serverTimestamp(),
-      });
-      baseBatch.set(doc(db, 'configs', 'capacity'), {
-        kind: 'capacity',
-        payload: seed.capacity,
-        updatedAt: serverTimestamp(),
-      });
+      if (!hasCostsConfig) {
+        baseBatch.set(doc(db, 'configs', 'costs'), {
+          kind: 'costs',
+          payload: seed.costs,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      if (!hasCapacityConfig) {
+        baseBatch.set(doc(db, 'configs', 'capacity'), {
+          kind: 'capacity',
+          payload: seed.capacity,
+          updatedAt: serverTimestamp(),
+        });
+      }
 
       try {
         await baseBatch.commit();
@@ -381,9 +445,9 @@ export async function seedFirestoreIfEmpty(currentUser: User): Promise<boolean> 
       }
     }
 
-    if (ordersEmpty) {
+    if (missingOrders.length > 0) {
       const ordersBatch = writeBatch(db);
-      seed.orders.forEach((ord) => {
+      missingOrders.forEach((ord) => {
         ordersBatch.set(doc(db, 'orders', ord.id), toFirestoreOrderPayload(ord));
       });
       try {
@@ -599,17 +663,14 @@ export async function createOrderInFirestore(order: Order): Promise<void> {
   }
 }
 
-export async function payOrderInFirestore(
+export async function updateCustomerPaymentMethodInFirestore(
   orderId: string,
-  method: PaymentMethod,
-  paidAt: string
+  method: PaymentMethod
 ): Promise<void> {
   const path = `orders/${orderId}`;
   try {
     await updateDoc(doc(db, 'orders', orderId), {
       paymentMethod: method,
-      paymentStatus: 'Lunas',
-      paidAt,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -705,10 +766,23 @@ export async function toggleUserActiveInFirestore(userId: string, active: boolea
   }
 }
 
-export async function createUserByAdminInFirestore(user: User): Promise<void> {
+export async function createUserByAdminInFirestore(
+  user: User,
+  grantAdminRecord = false
+): Promise<void> {
   const path = `users/${user.id}`;
   try {
     await setDoc(doc(db, 'users', user.id), toFirestoreUserPayload(user, true));
+    if (grantAdminRecord && (user.role === 'admin' || user.role === 'owner')) {
+      const uid = sanitizeId(user.uid || user.id, 'AdminRoleRecord', 'uid');
+      await setDoc(doc(db, 'admins', uid), {
+        uid,
+        role: user.role,
+        email: clampString(user.email, 150, `${uid}@hurahura.id`),
+        name: clampString(user.name, 100, 'Admin').padEnd(2, ' '),
+        grantedAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -831,15 +905,34 @@ export async function syncLocalRecordsToFirestore(
   let existingMaterials: Set<string>;
   let existingShipments: Set<string>;
   let existingEmployees: Set<string>;
+  let existingWeekly: Set<string>;
+  let hasStoreSettings = false;
+  let hasCostsConfig = false;
+  let hasCapacityConfig = false;
 
   try {
-    const [uSnap, sSnap, oSnap, mSnap, shSnap, eSnap] = await Promise.all([
+    const [
+      uSnap,
+      sSnap,
+      oSnap,
+      mSnap,
+      shSnap,
+      eSnap,
+      wSnap,
+      settingsSnap,
+      costsSnap,
+      capacitySnap,
+    ] = await Promise.all([
       getDocs(collection(db, 'users')),
       getDocs(collection(db, 'services')),
       getDocs(collection(db, 'orders')),
       getDocs(collection(db, 'materials')),
       getDocs(collection(db, 'shipments')),
       getDocs(collection(db, 'employees')),
+      getDocs(collection(db, 'weeklyHistory')),
+      getDoc(doc(db, 'publicSettings', 'store')),
+      getDoc(doc(db, 'configs', 'costs')),
+      getDoc(doc(db, 'configs', 'capacity')),
     ]);
     existingUsers = new Set(uSnap.docs.map((d) => d.id));
     existingServices = new Set(sSnap.docs.map((d) => d.id));
@@ -847,6 +940,10 @@ export async function syncLocalRecordsToFirestore(
     existingMaterials = new Set(mSnap.docs.map((d) => d.id));
     existingShipments = new Set(shSnap.docs.map((d) => d.id));
     existingEmployees = new Set(eSnap.docs.map((d) => d.id));
+    existingWeekly = new Set(wSnap.docs.map((d) => d.id));
+    hasStoreSettings = settingsSnap.exists();
+    hasCostsConfig = costsSnap.exists();
+    hasCapacityConfig = capacitySnap.exists();
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'sync-local-check');
   }
@@ -856,6 +953,9 @@ export async function syncLocalRecordsToFirestore(
   const missingMaterials = localState.materials.filter((m) => !existingMaterials.has(m.id));
   const missingShipments = localState.shipments.filter((sh) => !existingShipments.has(sh.id));
   const missingEmployees = localState.employees.filter((e) => !existingEmployees.has(e.id));
+  const missingWeeks = localState.weeklyHistory
+    .map((wk, index) => ({ id: `week-${index + 1}`, wk }))
+    .filter(({ id }) => !existingWeekly.has(id));
 
   const validServiceIds = new Set([
     ...existingServices,
@@ -872,7 +972,11 @@ export async function syncLocalRecordsToFirestore(
     missingUsers.length > 0 ||
     missingMaterials.length > 0 ||
     missingShipments.length > 0 ||
-    missingEmployees.length > 0
+    missingEmployees.length > 0 ||
+    missingWeeks.length > 0 ||
+    !hasStoreSettings ||
+    !hasCostsConfig ||
+    !hasCapacityConfig
   ) {
     const baseBatch = writeBatch(db);
     missingServices.forEach((svc) => {
@@ -896,6 +1000,38 @@ export async function syncLocalRecordsToFirestore(
       baseBatch.set(doc(db, 'employees', emp.id), toFirestoreEmployeePayload(emp));
       syncedCount += 1;
     });
+    missingWeeks.forEach(({ id, wk }) => {
+      baseBatch.set(doc(db, 'weeklyHistory', id), {
+        id,
+        weekLabel: clampString(wk.weekLabel, 40),
+        ordersCount: wk.ordersCount,
+        revenue: wk.revenue,
+        defectCount: wk.defectCount,
+        sampleSize: wk.sampleSize,
+        updatedAt: serverTimestamp(),
+      });
+      syncedCount += 1;
+    });
+    if (!hasStoreSettings) {
+      baseBatch.set(doc(db, 'publicSettings', 'store'), toFirestoreSettingsPayload(localState.settings));
+      syncedCount += 1;
+    }
+    if (!hasCostsConfig) {
+      baseBatch.set(doc(db, 'configs', 'costs'), {
+        kind: 'costs',
+        payload: localState.costs,
+        updatedAt: serverTimestamp(),
+      });
+      syncedCount += 1;
+    }
+    if (!hasCapacityConfig) {
+      baseBatch.set(doc(db, 'configs', 'capacity'), {
+        kind: 'capacity',
+        payload: localState.capacity,
+        updatedAt: serverTimestamp(),
+      });
+      syncedCount += 1;
+    }
 
     try {
       await baseBatch.commit();

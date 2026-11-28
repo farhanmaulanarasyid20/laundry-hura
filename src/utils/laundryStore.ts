@@ -5,6 +5,25 @@ export const STORAGE_KEY = 'hura_hura_laundry_state_v2';
 export const THEME_KEY = 'hura_hura_laundry_theme_v1';
 export const SESSION_KEY = 'hura_hura_laundry_session_v2';
 
+export function mergeUsersPreservingLocalPasswords(
+  incomingUsers: User[],
+  existingUsers: User[] = []
+): User[] {
+  const seedUsers = createSeedState().users;
+  const passwordByKey = new Map<string, string>();
+  for (const u of [...seedUsers, ...existingUsers]) {
+    if (u.password) {
+      passwordByKey.set(u.id, u.password);
+      passwordByKey.set(u.username.toLowerCase(), u.password);
+    }
+  }
+  return incomingUsers.map((u) => {
+    if (u.password) return u;
+    const preserved = passwordByKey.get(u.id) ?? passwordByKey.get(u.username.toLowerCase());
+    return preserved ? { ...u, password: preserved } : u;
+  });
+}
+
 export function loadAppState(): AppState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -16,7 +35,10 @@ export function loadAppState(): AppState {
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const seed = createSeedState();
     return {
-      users: parsed.users && parsed.users.length > 0 ? parsed.users : seed.users,
+      users:
+        parsed.users && parsed.users.length > 0
+          ? mergeUsersPreservingLocalPasswords(parsed.users, seed.users)
+          : seed.users,
       services: parsed.services && parsed.services.length > 0 ? parsed.services : seed.services,
       orders: parsed.orders && parsed.orders.length > 0 ? parsed.orders : seed.orders,
       materials: parsed.materials && parsed.materials.length > 0 ? parsed.materials : seed.materials,

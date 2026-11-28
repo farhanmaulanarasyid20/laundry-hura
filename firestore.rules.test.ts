@@ -27,10 +27,12 @@ describe('Hura Hura Laundry Firestore Security Rules Verification', () => {
     assert.match(rules, /data\.keys\(\)\.hasOnly\(/);
   });
 
-  it('locks customer order mutations to payment-only and enforces terminal state checks', () => {
+  it('locks customer order mutations to paymentMethod selection only and reserves Lunas for Admin/Owner', () => {
     assert.match(rules, /incoming\(\)\.status\s*==\s*'Diterima'/);
+    assert.match(rules, /incoming\(\)\.paymentStatus\s*==\s*'Belum Bayar'/);
     assert.match(rules, /existing\(\)\.status\s*!=\s*'Selesai'/);
-    assert.match(rules, /affectedKeys\(\)\.hasOnly\(\['paymentMethod',\s*'paymentStatus',\s*'paidAt',\s*'updatedAt'\]\)/);
+    assert.match(rules, /incoming\(\)\.paymentStatus\s*==\s*existing\(\)\.paymentStatus/);
+    assert.match(rules, /affectedKeys\(\)\.hasOnly\(\['paymentMethod',\s*'updatedAt'\]\)/);
   });
 
   it('isolates PII & confidential HR/operational collections from non-admins', () => {

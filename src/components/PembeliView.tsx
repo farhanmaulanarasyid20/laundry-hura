@@ -69,7 +69,7 @@ export function PembeliView({
   const myOrders = useMemo(() => {
     if (currentUser.role === 'pembeli') {
       return orders
-        .filter((o) => o.customerId === currentUser.id)
+        .filter((o) => o.customerId === currentUser.id || (currentUser.uid && o.customerId === currentUser.uid))
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
     return [...orders].sort(
@@ -829,7 +829,12 @@ export function PembeliView({
               </div>
             )}
 
-            <div className="mt-6 flex gap-3">
+            <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+              Setelah transfer / scan QRIS atau bayar ke kurir, kirim metode pembayaran ini. Status berubah menjadi{' '}
+              <strong>Lunas</strong> setelah diverifikasi Admin/Kasir.
+            </p>
+
+            <div className="mt-5 flex gap-3">
               <button
                 type="button"
                 onClick={() => setPayModalOrder(null)}
@@ -843,10 +848,10 @@ export function PembeliView({
                   onPayOrder(payModalOrder.id, selectedPayMethod);
                   setPayModalOrder(null);
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-700"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                Konfirmasi Lunas
+                Kirim Konfirmasi Bayar
               </button>
             </div>
           </div>

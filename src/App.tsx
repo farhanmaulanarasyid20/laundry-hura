@@ -23,19 +23,20 @@ import type {
 import {
   loadAppState,
   loadSessionUser,
+  mergeUsersPreservingLocalPasswords,
   resetAppState,
   saveAppState,
   saveSessionUser,
   THEME_KEY,
 } from './utils/laundryStore';
+import { BOOTSTRAPPED_OWNER_EMAIL, auth, googleProvider } from './firebase';
 import { calculateOrderTotal } from './utils/industrialMath';
-import { auth, googleProvider } from './firebase';
 import {
   createCloudPasswordUserProfile,
   createOrderInFirestore,
   createShipmentInFirestore,
   createUserByAdminInFirestore,
-  payOrderInFirestore,
+  updateCustomerPaymentMethodInFirestore,
   resetFirestoreToSeed,
   resolveOrCreateGoogleProfile,
   reviewShipmentInFirestore,
@@ -221,7 +222,11 @@ function AppContent() {
       onOrders: (orders) => setState((prev) => ({ ...prev, orders })),
       onMaterials: (materials) => setState((prev) => ({ ...prev, materials })),
       onShipments: (shipments) => setState((prev) => ({ ...prev, shipments })),
-      onUsers: (users) => setState((prev) => ({ ...prev, users })),
+      onUsers: (users) =>
+        setState((prev) => ({
+          ...prev,
+          users: mergeUsersPreservingLocalPasswords(users, prev.users),
+        })),
       onEmployees: (employees) => setState((prev) => ({ ...prev, employees })),
       onWeeklyHistory: (weeklyHistory) => setState((prev) => ({ ...prev, weeklyHistory })),
       onCosts: (costs) => setState((prev) => ({ ...prev, costs })),
@@ -343,7 +348,15 @@ function AppContent() {
       }
     }
 
-    const foundLocal = stateRef.current.users.find(
+    if (trimmed.toLowerCase() === BOOTSTRAPPED_OWNER_EMAIL.toLowerCase()) {
+      return {
+        ok: false,
+        error: `Akun Owner (${BOOTSTRAPPED_OWNER_EMAIL}) masuk lewat tombol biru "Masuk dengan Google (Firebase Cloud)" di atas.`,
+      };
+    }
+
+    const hydratedUsers = mergeUsersPreservingLocalPasswords(stateRef.current.users);
+    const foundLocal = hydratedUsers.find(
       (u) =>
         (u.username.toLowerCase() === trimmed.toLowerCase() ||
           u.email.toLowerCase() === trimmed.toLowerCase()) &&
@@ -352,6 +365,18 @@ function AppContent() {
     );
 
     if (!foundLocal) {
+      const matchedOtherRole = hydratedUsers.find(
+        (u) =>
+          (u.username.toLowerCase() === trimmed.toLowerCase() ||
+            u.email.toLowerCase() === trimmed.toLowerCase()) &&
+          u.password === password
+      );
+      if (matchedOtherRole) {
+        return {
+          ok: false,
+          error: `Akun "${trimmed}" terdaftar sebagai peran ${matchedOtherRole.role.toUpperCase()}. Klik kotak peran ${matchedOtherRole.role.toUpperCase()} di atas lalu tekan Masuk.`,
+        };
+      }
       return {
         ok: false,
         error: `Akun tidak ditemukan atau password salah untuk peran ${role.toUpperCase()}.`,
@@ -390,7 +415,7 @@ function AppContent() {
       users: [...prev.users, newUser],
     }));
     if (isCloudSession) {
-      void createUserByAdminInFirestore(newUser).catch((err) =>
+      void createUserByAdminInFirestore(newUser, currentUser?.role === 'owner').catch((err) =>
         setFatalError(err instanceof Error ? err : new Error(String(err)))
       );
     }
@@ -502,7 +527,6 @@ function AppContent() {
   };
 
   const handlePayOrder = (orderId: string, method: PaymentMethod) => {
-    const paidAt = new Date().toISOString();
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
@@ -510,18 +534,19 @@ function AppContent() {
           ? {
               ...o,
               paymentMethod: method,
-              paymentStatus: 'Lunas',
-              paidAt,
             }
           : o
       ),
     }));
     if (isCloudSession) {
-      void payOrderInFirestore(orderId, method, paidAt).catch((err) =>
+      void updateCustomerPaymentMethodInFirestore(orderId, method).catch((err) =>
         setFatalError(err instanceof Error ? err : new Error(String(err)))
       );
     }
-    notify('success', `Pembayaran via ${method} berhasil dikonfirmasi Lunas.`);
+    notify(
+      'info',
+      `Metode pembayaran ${method} tersimpan. Status akan menjadi Lunas setelah diverifikasi Admin.`
+    );
   };
 
   // Supplier actions
@@ -744,8 +769,9 @@ function AppContent() {
 
   // Owner actions
   const handleUpdateCosts = (patch: Partial<AppState['costs']>) => {
-    const nextCosts = { ...state.costs, ...patch };
-    setState((prev) => ({ ...prev, costs: nextCosts }));
+    const nextCosts = { ...stateRef.current.costs, ...patch };
+    stateRef.current = { ...stateRef.current, costs: nextCosts };
+    setState((prev) => ({ ...prev, costs: { ...prev.costs, ...patch } }));
     if (isCloudSession) {
       void updateConfigInFirestore('costs', nextCosts).catch((err) =>
         setFatalError(err instanceof Error ? err : new Error(String(err)))
@@ -754,8 +780,9 @@ function AppContent() {
   };
 
   const handleUpdateCapacity = (patch: Partial<AppState['capacity']>) => {
-    const nextCapacity = { ...state.capacity, ...patch };
-    setState((prev) => ({ ...prev, capacity: nextCapacity }));
+    const nextCapacity = { ...stateRef.current.capacity, ...patch };
+    stateRef.current = { ...stateRef.current, capacity: nextCapacity };
+    setState((prev) => ({ ...prev, capacity: { ...prev.capacity, ...patch } }));
     if (isCloudSession) {
       void updateConfigInFirestore('capacity', nextCapacity).catch((err) =>
         setFatalError(err instanceof Error ? err : new Error(String(err)))
@@ -812,8 +839,9 @@ function AppContent() {
   };
 
   const handleUpdateSettings = (patch: Partial<AppState['settings']>) => {
-    const nextSettings = { ...state.settings, ...patch };
-    setState((prev) => ({ ...prev, settings: nextSettings }));
+    const nextSettings = { ...stateRef.current.settings, ...patch };
+    stateRef.current = { ...stateRef.current, settings: nextSettings };
+    setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
     if (isCloudSession) {
       void updatePublicSettingsInFirestore(nextSettings).catch((err) =>
         setFatalError(err instanceof Error ? err : new Error(String(err)))

@@ -318,7 +318,9 @@ service cloud.firestore {
           (
             incoming().customerId == request.auth.uid &&
             incoming().status == 'Diterima' &&
-            incoming().paymentStatus == 'Belum Bayar'
+            incoming().paymentStatus == 'Belum Bayar' &&
+            incoming().unitPrice == get(/databases/$(database)/documents/services/$(incoming().serviceId)).data.price &&
+            incoming().totalPrice >= incoming().deliveryFee
           ) ||
           (isVerified() && isAdmin())
         );
@@ -333,8 +335,8 @@ service cloud.firestore {
             existing().customerId == request.auth.uid &&
             existing().status != 'Selesai' &&
             existing().paymentStatus == 'Belum Bayar' &&
-            incoming().paymentStatus == 'Lunas' &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['paymentMethod', 'paymentStatus', 'paidAt', 'updatedAt'])
+            incoming().paymentStatus == existing().paymentStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['paymentMethod', 'updatedAt'])
           )
         );
       allow delete: if isVerified() && isValidId(orderId) && isAdmin();

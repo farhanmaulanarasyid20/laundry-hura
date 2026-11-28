@@ -57,7 +57,7 @@ export function SupplierView({
   const myShipments = useMemo(() => {
     const base =
       currentUser.role === 'supplier'
-        ? shipments.filter((s) => s.supplierId === currentUser.id)
+        ? shipments.filter((s) => s.supplierId === currentUser.id || (currentUser.uid && s.supplierId === currentUser.uid))
         : shipments;
     return base
       .filter((s) => statusFilter === 'Semua' || s.status === statusFilter)
