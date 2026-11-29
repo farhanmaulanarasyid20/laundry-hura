@@ -27,7 +27,8 @@ const _mat4 = new THREE.Matrix4();
 const _ringTargetColor = new THREE.Color();
 
 const GARMENT_COLORS = [0x38bdf8, 0xf472b6, 0xfbbf24, 0x34d399, 0xf8fafc] as const;
-const BUBBLE_COUNT = 34;
+const ACCENT_BUBBLE_COUNT = 14;
+const PARTICLE_BUBBLE_COUNT = 64;
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -88,6 +89,50 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createSoapBubbleSpriteTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size * 0.44;
+
+  // Translucent soapy interior with iridescent rim
+  const rimGrad = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius);
+  rimGrad.addColorStop(0.0, 'rgba(224, 242, 254, 0.04)');
+  rimGrad.addColorStop(0.62, 'rgba(186, 230, 253, 0.14)');
+  rimGrad.addColorStop(0.84, 'rgba(56, 189, 248, 0.58)');
+  rimGrad.addColorStop(0.93, 'rgba(244, 114, 182, 0.72)');
+  rimGrad.addColorStop(0.98, 'rgba(255, 255, 255, 0.85)');
+  rimGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
+
+  ctx.fillStyle = rimGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp top-left specular crescent highlight
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.74, Math.PI * 1.12, Math.PI * 1.48);
+  ctx.stroke();
+
+  // Secondary tiny glint dot
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.beginPath();
+  ctx.arc(cx + radius * 0.38, cy + radius * 0.36, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -337,6 +382,7 @@ function FloatingGlassLaundryDrum({
   }, [maxAniso]);
 
   const contactShadowTex = useMemo(() => createContactShadowTexture(), []);
+  const soapSpriteTex = useMemo(() => createSoapBubbleSpriteTexture(), []);
   const portholeGeo = useMemo(() => createPortholeDomeGeometry(), []);
 
   const ledDisplay = useMemo(() => {
@@ -353,20 +399,63 @@ function FloatingGlassLaundryDrum({
 
   const bubbleSeeds = useMemo(
     () =>
-      Array.from({ length: BUBBLE_COUNT }, (_, i) => {
-        const angle = (i / BUBBLE_COUNT) * Math.PI * 2;
-        const radius = 0.72 + (i % 5) * 0.16;
+      Array.from({ length: ACCENT_BUBBLE_COUNT }, (_, i) => {
+        const angle = (i / ACCENT_BUBBLE_COUNT) * Math.PI * 2;
+        const radius = 0.74 + (i % 4) * 0.16;
         return {
           x: Math.cos(angle) * radius,
-          y: 0.16 + ((i * 0.17) % 1.65),
-          z: Math.sin(angle) * radius * 0.78,
-          baseScale: 0.55 + (i % 4) * 0.28,
-          phase: i * 0.71,
-          speedMul: 0.7 + (i % 3) * 0.25,
+          y: 0.18 + ((i * 0.24) % 1.55),
+          z: Math.sin(angle) * radius * 0.82,
+          baseScale: 0.65 + (i % 3) * 0.28,
+          phase: i * 0.91,
+          speedMul: 0.68 + (i % 3) * 0.22,
         };
       }),
     []
   );
+
+  const particleSystem = useMemo(() => {
+    const positions = new Float32Array(PARTICLE_BUBBLE_COUNT * 3);
+    const colors = new Float32Array(PARTICLE_BUBBLE_COUNT * 3);
+    const palette = [
+      new THREE.Color(0xe0f2fe),
+      new THREE.Color(0xbae6fd),
+      new THREE.Color(0xfbcfe8),
+      new THREE.Color(0xddd6fe),
+    ];
+    const seeds = Array.from({ length: PARTICLE_BUBBLE_COUNT }, (_, i) => {
+      const baseAngle = (i / PARTICLE_BUBBLE_COUNT) * Math.PI * 2 + (i % 3) * 0.4;
+      const radius = 0.72 + ((i * 19) % 100) * 0.0085;
+      const y = 0.08 + ((i * 0.14) % 1.85);
+      const x = Math.cos(baseAngle) * radius;
+      const z = Math.sin(baseAngle) * radius * 0.88;
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      const tint = palette[i % palette.length];
+      colors[i * 3] = tint.r;
+      colors[i * 3 + 1] = tint.g;
+      colors[i * 3 + 2] = tint.b;
+
+      return {
+        baseAngle,
+        radius,
+        y,
+        phase: i * 0.63,
+        orbitSpeed: 0.18 + (i % 5) * 0.045,
+        riseSpeedMul: 0.55 + (i % 4) * 0.2,
+      };
+    });
+
+    const geometry = new THREE.BufferGeometry();
+    const posAttr = new THREE.BufferAttribute(positions, 3);
+    posAttr.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('position', posAttr);
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    return { geometry, posAttr, positions, seeds };
+  }, []);
 
   useEffect(() => {
     drawCapsuleDisplay(ledDisplay.ctx, cycleMode);
@@ -383,10 +472,12 @@ function FloatingGlassLaundryDrum({
     return () => {
       drumTex.dispose();
       contactShadowTex.dispose();
+      soapSpriteTex.dispose();
       portholeGeo.dispose();
       ledDisplay.tex.dispose();
+      particleSystem.geometry.dispose();
     };
-  }, [drumTex, contactShadowTex, portholeGeo, ledDisplay]);
+  }, [drumTex, contactShadowTex, soapSpriteTex, portholeGeo, ledDisplay, particleSystem]);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
@@ -454,12 +545,12 @@ function FloatingGlassLaundryDrum({
       g.rotation.set(orbit.rotX, orbit.rotZ * 0.5, orbit.rotZ);
     }
 
-    // Orbiting soap bubbles (InstancedMesh)
+    // Orbiting soap bubbles (InstancedMesh glass bubbles + Three.js Points particle drift)
     bubbleBoostRef.current = THREE.MathUtils.damp(bubbleBoostRef.current, 0, 2.5, dt);
     const speedMul = 1 + bubbleBoostRef.current * 1.4;
     const instanced = bubbleInstancedRef.current;
     if (instanced) {
-      for (let i = 0; i < BUBBLE_COUNT; i++) {
+      for (let i = 0; i < ACCENT_BUBBLE_COUNT; i++) {
         const seed = bubbleSeeds[i];
         const stepped = stepBubbleParticle(
           seed.y,
@@ -485,6 +576,26 @@ function FloatingGlassLaundryDrum({
       }
       instanced.instanceMatrix.needsUpdate = true;
     }
+
+    const { positions, posAttr, seeds } = particleSystem;
+    for (let i = 0; i < PARTICLE_BUBBLE_COUNT; i++) {
+      const p = seeds[i];
+      const stepped = stepBubbleParticle(
+        p.y,
+        profile.bubbleRiseSpeed * 0.65 * p.riseSpeedMul * speedMul,
+        dt,
+        0.06,
+        1.96
+      );
+      p.y = stepped.y;
+
+      const angle = p.baseAngle + elapsed * p.orbitSpeed;
+      const radialDrift = p.radius + Math.sin(elapsed * 1.1 + p.phase) * 0.08;
+      positions[i * 3] = Math.cos(angle) * radialDrift;
+      positions[i * 3 + 1] = p.y + Math.sin(elapsed * 1.4 + p.phase) * 0.025;
+      positions[i * 3 + 2] = Math.sin(angle) * radialDrift * 0.88;
+    }
+    posAttr.needsUpdate = true;
   });
 
   return (
@@ -726,25 +837,43 @@ function FloatingGlassLaundryDrum({
         </group>
       </group>
 
-      {/* Orbiting Iridescent Soap Bubbles */}
+      {/* Translucent 3D Accent Soap Bubbles */}
       <instancedMesh
         ref={bubbleInstancedRef}
-        args={[undefined, undefined, BUBBLE_COUNT]}
+        args={[undefined, undefined, ACCENT_BUBBLE_COUNT]}
         frustumCulled={false}
+        renderOrder={8}
       >
-        <sphereGeometry args={[0.042, 14, 14]} />
+        <sphereGeometry args={[0.044, 16, 16]} />
         <meshPhysicalMaterial
-          color={0xe0f2fe}
-          roughness={0.06}
-          metalness={0.04}
+          color={0xffffff}
+          roughness={0.04}
+          metalness={0.02}
           clearcoat={1.0}
+          clearcoatRoughness={0.04}
+          ior={1.36}
           iridescence={1.0}
-          iridescenceIOR={1.32}
+          iridescenceIOR={1.34}
+          transmission={isSoftwareGl ? 0 : 0.88}
           transparent
-          opacity={0.72}
+          opacity={isSoftwareGl ? 0.28 : 0.92}
           depthWrite={false}
         />
       </instancedMesh>
+
+      {/* Three.js Points Particle System: 64 Shimmering Drifting Soap Bubbles */}
+      <points geometry={particleSystem.geometry} frustumCulled={false} renderOrder={9}>
+        <pointsMaterial
+          map={soapSpriteTex}
+          size={0.14}
+          sizeAttenuation
+          vertexColors
+          transparent
+          opacity={0.92}
+          alphaTest={0.02}
+          depthWrite={false}
+        />
+      </points>
     </>
   );
 }
