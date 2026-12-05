@@ -11,6 +11,7 @@ import {
   pickNextTrackIndex,
   resolveTrackAudioUrl,
   shouldAttachGestureUnlock,
+  shouldIgnoreToggleAfterUnlock,
   stepTrackIndex,
   SYNTH_TRACK_DURATION_SEC,
   toggleFavoriteTrackId,
@@ -67,12 +68,20 @@ test('pickNextTrackIndex handles repeat one, album loop wraparound, and shuffle 
   }
 });
 
-test('autoplay gesture unlock, synth loop cycle, and repeat label helpers behave accurately', () => {
+test('autoplay gesture unlock, toggle cooldown, synth loop cycle, and repeat label helpers behave accurately', () => {
+  assert.equal(DEFAULT_PLAYLIST.length, 7);
+  assert.equal(
+    resolveTrackAudioUrl(DEFAULT_PLAYLIST[0].file),
+    '/music/Ariana%20Grande%20-%20bye%20%5BAltare%20Remix%5D.mp3'
+  );
   assert.equal(getRepeatModeLabel('all'), 'Loop Album');
   assert.equal(getRepeatModeLabel('one'), 'Loop 1 Lagu');
   assert.equal(shouldAttachGestureUnlock(true, true), true);
   assert.equal(shouldAttachGestureUnlock(false, true), false);
   assert.equal(shouldAttachGestureUnlock(true, false), false);
+  assert.equal(shouldIgnoreToggleAfterUnlock(1200, 1000), true);
+  assert.equal(shouldIgnoreToggleAfterUnlock(1500, 1000), false);
+  assert.equal(shouldIgnoreToggleAfterUnlock(1200, 0), false);
   assert.equal(isSynthCycleComplete(SYNTH_TRACK_DURATION_SEC - 1), false);
   assert.equal(isSynthCycleComplete(SYNTH_TRACK_DURATION_SEC), true);
   assert.equal(isSynthCycleComplete(0, 0), false);

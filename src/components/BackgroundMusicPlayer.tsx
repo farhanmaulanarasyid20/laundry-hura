@@ -28,6 +28,7 @@ import {
   pickNextTrackIndex,
   resolveTrackAudioUrl,
   shouldAttachGestureUnlock,
+  shouldIgnoreToggleAfterUnlock,
   SYNTH_TRACK_DURATION_SEC,
   toggleFavoriteTrackId,
   type AmbientMood,
@@ -271,7 +272,7 @@ function RingProgressVinyl({
           cy={center}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.16)"
+          className={compact ? 'stroke-slate-300/80 dark:stroke-white/16' : 'stroke-white/16'}
           strokeWidth="2"
         />
         <circle
@@ -377,7 +378,6 @@ export function BackgroundMusicPlayer({
   inlineShowTitle?: boolean;
 } = {}) {
   const [tracks, setTracks] = useState<MusicTrack[]>(DEFAULT_PLAYLIST);
-  const [manifestReady, setManifestReady] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [awaitingAudioUnlock, setAwaitingAudioUnlock] = useState(false);
@@ -394,6 +394,13 @@ export function BackgroundMusicPlayer({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const synthRef = useRef<AmbientSynthEngine | null>(null);
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const awaitingUnlockRef = useRef(false);
+  const justUnlockedAtRef = useRef(0);
+  const effectiveVolume = muted ? 0 : volume;
+  const effectiveVolumeRef = useRef(effectiveVolume);
+  const mutedRef = useRef(muted);
+  effectiveVolumeRef.current = effectiveVolume;
+  mutedRef.current = muted;
 
   if (!synthRef.current) {
     synthRef.current = new AmbientSynthEngine();
@@ -405,13 +412,13 @@ export function BackgroundMusicPlayer({
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!active || !json) return;
-        setTracks(parsePlaylistManifest(json, DEFAULT_PLAYLIST));
+        const nextTracks = parsePlaylistManifest(json, DEFAULT_PLAYLIST);
+        setTracks((prev) =>
+          JSON.stringify(prev) === JSON.stringify(nextTracks) ? prev : nextTracks
+        );
       })
       .catch(() => {
         // Keep DEFAULT_PLAYLIST
-      })
-      .finally(() => {
-        if (active) setManifestReady(true);
       });
 
     return () => {
@@ -454,18 +461,17 @@ export function BackgroundMusicPlayer({
     setSynthElapsedSec(0);
   }, [currentIndex, resolvedAudioUrl]);
 
-  const effectiveVolume = muted ? 0 : volume;
   const shouldUseFileAudio = Boolean(resolvedAudioUrl) && !usingSynthFallback;
 
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = effectiveVolume;
+      audioRef.current.muted = muted || awaitingUnlockRef.current;
     }
     synthRef.current?.setVolume(effectiveVolume);
-  }, [effectiveVolume]);
+  }, [effectiveVolume, muted]);
 
   useEffect(() => {
-    if (!manifestReady) return;
     const audioEl = audioRef.current;
     const synth = synthRef.current;
     if (!currentTrack || !synth) return;
@@ -477,6 +483,7 @@ export function BackgroundMusicPlayer({
         audioEl.pause();
       }
       synth.stop();
+      awaitingUnlockRef.current = false;
       setAwaitingAudioUnlock(false);
       return;
     }
@@ -487,17 +494,27 @@ export function BackgroundMusicPlayer({
         audioEl.src = resolvedAudioUrl;
         audioEl.load();
       }
-      audioEl.volume = effectiveVolume;
+      audioEl.muted = mutedRef.current;
+      audioEl.volume = effectiveVolumeRef.current;
       void audioEl
         .play()
         .then(() => {
-          if (!cancelled) setAwaitingAudioUnlock(false);
+          if (cancelled) return;
+          awaitingUnlockRef.current = false;
+          setAwaitingAudioUnlock(false);
         })
         .catch((err: unknown) => {
           if (cancelled) return;
           const errName = err instanceof DOMException ? err.name : '';
+          if (errName === 'AbortError') return;
           if (errName === 'NotAllowedError') {
+            awaitingUnlockRef.current = true;
             setAwaitingAudioUnlock(true);
+            // Stream silently right away so unmuting on first tap is instantaneous
+            audioEl.muted = true;
+            void audioEl.play().catch(() => {
+              // Wait for first user gesture
+            });
           } else {
             setUsingSynthFallback(true);
           }
@@ -506,8 +523,9 @@ export function BackgroundMusicPlayer({
       if (audioEl && !audioEl.paused) {
         audioEl.pause();
       }
-      void synth.start(currentTrack.mood, effectiveVolume).then((running) => {
+      void synth.start(currentTrack.mood, effectiveVolumeRef.current).then((running) => {
         if (!cancelled) {
+          awaitingUnlockRef.current = !running;
           setAwaitingAudioUnlock(!running);
         }
       });
@@ -516,7 +534,7 @@ export function BackgroundMusicPlayer({
     return () => {
       cancelled = true;
     };
-  }, [manifestReady, isPlaying, shouldUseFileAudio, resolvedAudioUrl, currentTrack, effectiveVolume]);
+  }, [isPlaying, shouldUseFileAudio, resolvedAudioUrl, currentTrack]);
 
   const unlockAudioFromGesture = useCallback(() => {
     if (!isPlaying) return;
@@ -524,6 +542,11 @@ export function BackgroundMusicPlayer({
     const synth = synthRef.current;
 
     if (shouldUseFileAudio && audioEl) {
+      audioEl.muted = mutedRef.current;
+      audioEl.volume = effectiveVolumeRef.current;
+      awaitingUnlockRef.current = false;
+      justUnlockedAtRef.current = Date.now();
+
       void audioEl
         .play()
         .then(() => {
@@ -531,13 +554,19 @@ export function BackgroundMusicPlayer({
         })
         .catch((err: unknown) => {
           const errName = err instanceof DOMException ? err.name : '';
-          if (errName !== 'NotAllowedError') {
+          if (errName === 'NotAllowedError') {
+            awaitingUnlockRef.current = true;
+            audioEl.muted = true;
+            setAwaitingAudioUnlock(true);
+          } else {
             setUsingSynthFallback(true);
           }
         });
     } else if (synth) {
       void synth.unlock().then((running) => {
         if (running) {
+          awaitingUnlockRef.current = false;
+          justUnlockedAtRef.current = Date.now();
           setAwaitingAudioUnlock(false);
         }
       });
@@ -551,14 +580,16 @@ export function BackgroundMusicPlayer({
       unlockAudioFromGesture();
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('click', handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchend', handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('mouseup', handleFirstGesture, { capture: true, passive: true });
     window.addEventListener('keydown', handleFirstGesture, { capture: true, passive: true });
-    window.addEventListener('touchstart', handleFirstGesture, { capture: true, passive: true });
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture, { capture: true });
+      window.removeEventListener('click', handleFirstGesture, { capture: true });
+      window.removeEventListener('touchend', handleFirstGesture, { capture: true });
+      window.removeEventListener('mouseup', handleFirstGesture, { capture: true });
       window.removeEventListener('keydown', handleFirstGesture, { capture: true });
-      window.removeEventListener('touchstart', handleFirstGesture, { capture: true });
     };
   }, [isPlaying, awaitingAudioUnlock, unlockAudioFromGesture]);
 
@@ -625,7 +656,12 @@ export function BackgroundMusicPlayer({
   }, [expanded]);
 
   const handleTogglePlay = () => {
-    if (isPlaying && awaitingAudioUnlock) {
+    if (
+      isPlaying &&
+      (awaitingAudioUnlock ||
+        awaitingUnlockRef.current ||
+        shouldIgnoreToggleAfterUnlock(Date.now(), justUnlockedAtRef.current))
+    ) {
       unlockAudioFromGesture();
       return;
     }
@@ -956,16 +992,16 @@ export function BackgroundMusicPlayer({
         )}
       </AnimatePresence>
 
-      {/* Sleek Navbar Capsule / Micro Corner Capsule */}
+      {/* Theme-Adaptive Frosted Glass Navbar Capsule / Micro Corner Capsule */}
       <motion.div
         layout
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className={`flex items-center rounded-full border bg-[#0e1219]/95 text-white backdrop-blur-2xl ${
+        className={`flex items-center rounded-full border backdrop-blur-xl transition-colors ${
           isInlineHeader
-            ? 'h-9 gap-1 border-slate-900/15 p-1 pr-1.5 shadow-[0_6px_18px_rgba(15,23,42,0.16)] dark:border-white/15'
-            : 'h-11 gap-1 border-white/15 p-1 pr-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+            ? 'h-9 gap-1 border-slate-200/90 bg-white/85 p-1 pr-1.5 text-slate-800 shadow-[0_4px_14px_rgba(15,23,42,0.06)] hover:border-sky-300/80 dark:border-white/15 dark:bg-slate-900/85 dark:text-white dark:shadow-[0_6px_18px_rgba(0,0,0,0.28)]'
+            : 'h-11 gap-1 border-white/15 bg-[#0e1219]/92 p-1 pr-1.5 text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
         }`}
       >
         <button
@@ -975,20 +1011,38 @@ export function BackgroundMusicPlayer({
           aria-label={
             expanded ? 'Tutup panel daftar lagu' : `Buka daftar lagu (${tracks.length})`
           }
-          className="flex min-w-0 items-center gap-2 rounded-full pr-0.5 text-left transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954]"
+          className={`flex min-w-0 items-center gap-2 rounded-full pr-0.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] ${
+            isInlineHeader
+              ? 'hover:bg-slate-100/80 dark:hover:bg-white/10'
+              : 'hover:bg-white/10'
+          }`}
         >
           <RingProgressVinyl
             mood={activeMood}
-            playing={isActivelyAudible}
+            playing={isActivelyAudible || (isPlaying && awaitingAudioUnlock)}
             progressPct={progressPct}
             compact={isInlineHeader}
           />
           {(!isInlineHeader || inlineShowTitle) && (
             <div className={`min-w-0 ${isInlineHeader ? 'hidden lg:block pr-1' : 'hidden sm:block'}`}>
-              <p className="max-w-[96px] truncate text-[11px] font-bold leading-tight text-white">
+              <p
+                className={`max-w-[98px] truncate text-[11px] font-bold leading-tight ${
+                  isInlineHeader ? 'text-slate-800 dark:text-white' : 'text-white'
+                }`}
+              >
                 {currentTrack?.title}
               </p>
-              <p className="flex max-w-[96px] items-center gap-1 truncate text-[9.5px] leading-tight text-neutral-300">
+              <p
+                className={`flex max-w-[98px] items-center gap-1 truncate text-[9.5px] leading-tight ${
+                  awaitingAudioUnlock && isPlaying
+                    ? isInlineHeader
+                      ? 'font-semibold text-emerald-600 dark:text-[#1DB954]'
+                      : 'font-semibold text-[#1DB954]'
+                    : isInlineHeader
+                      ? 'text-slate-500 dark:text-slate-300'
+                      : 'text-neutral-300'
+                }`}
+              >
                 {isActivelyAudible && <EqualizerBars playing bars={3} />}
                 <span className="truncate">
                   {awaitingAudioUnlock && isPlaying
@@ -1005,8 +1059,10 @@ export function BackgroundMusicPlayer({
             type="button"
             onClick={() => handleStepTrack('next')}
             aria-label="Putar lagu berikutnya (cepat)"
-            className={`shrink-0 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] ${
-              isInlineHeader ? 'hidden h-6 w-6 xl:flex' : 'hidden h-7 w-7 sm:flex'
+            className={`shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] ${
+              isInlineHeader
+                ? 'hidden h-6 w-6 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white xl:flex'
+                : 'hidden h-7 w-7 text-neutral-300 hover:bg-white/10 hover:text-white sm:flex'
             }`}
           >
             <SkipForward className="h-3 w-3 fill-current" />
@@ -1023,11 +1079,19 @@ export function BackgroundMusicPlayer({
                 ? 'Jeda musik latar'
                 : 'Putar musik latar'
           }
-          className={`flex shrink-0 items-center justify-center rounded-full bg-white text-[#0e1219] shadow-sm transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] ${
+          className={`flex shrink-0 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] ${
             isInlineHeader ? 'h-7 w-7' : 'h-8 w-8'
+          } ${
+            awaitingAudioUnlock && isPlaying
+              ? 'animate-pulse bg-[#1DB954] text-white ring-2 ring-[#1DB954]/30'
+              : isInlineHeader
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-[#0e1219]'
+                : 'bg-white text-[#0e1219]'
           }`}
         >
-          {isActivelyAudible ? (
+          {awaitingAudioUnlock && isPlaying ? (
+            <Volume2 className={isInlineHeader ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+          ) : isActivelyAudible ? (
             <Pause className={isInlineHeader ? 'h-3 w-3 fill-current' : 'h-3.5 w-3.5 fill-current'} />
           ) : (
             <Play
@@ -1046,8 +1110,10 @@ export function BackgroundMusicPlayer({
             isInlineHeader ? 'h-6 w-6' : 'h-7 w-7'
           } ${
             expanded
-              ? 'bg-[#1DB954] text-[#0e1219]'
-              : 'text-neutral-300 hover:bg-white/10 hover:text-white'
+              ? 'bg-[#1DB954] text-white dark:text-[#0e1219]'
+              : isInlineHeader
+                ? 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white'
+                : 'text-neutral-300 hover:bg-white/10 hover:text-white'
           }`}
         >
           <ListMusic className={isInlineHeader ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
@@ -1069,12 +1135,28 @@ export function BackgroundMusicPlayer({
       <audio
         ref={audioRef}
         preload="auto"
+        playsInline
         loop={repeatMode === 'one' || tracks.length === 1}
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
           setTrackProgress({
             current: el.currentTime || 0,
             duration: Number.isFinite(el.duration) ? el.duration : 0,
+          });
+        }}
+        onCanPlay={(e) => {
+          const el = e.currentTarget;
+          if (!isPlaying || !shouldUseFileAudio || !el.paused) return;
+          el.muted = mutedRef.current || awaitingUnlockRef.current;
+          el.volume = effectiveVolumeRef.current;
+          void el.play().catch((err: unknown) => {
+            const errName = err instanceof DOMException ? err.name : '';
+            if (errName === 'NotAllowedError') {
+              awaitingUnlockRef.current = true;
+              setAwaitingAudioUnlock(true);
+              el.muted = true;
+              void el.play().catch(() => {});
+            }
           });
         }}
         onTimeUpdate={(e) => {

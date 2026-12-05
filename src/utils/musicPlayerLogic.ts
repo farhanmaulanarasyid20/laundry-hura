@@ -13,28 +13,60 @@ export interface MusicTrack {
 
 export const DEFAULT_PLAYLIST: MusicTrack[] = [
   {
-    id: 'track-mentari-pagi',
-    title: 'Mentari Pagi Nologaten',
-    artist: 'Hura Hura Studio',
-    durationLabel: 'Loop Santai',
+    id: 'track-bye-altare',
+    title: 'Bye (Altare Remix)',
+    artist: 'Ariana Grande',
+    durationLabel: 'MP3',
     mood: 'cheerful',
-    file: '',
+    file: 'Ariana Grande - bye [Altare Remix].mp3',
   },
   {
-    id: 'track-busa-lembut',
-    title: 'Busa Lembut & Wangi Sakura',
-    artist: 'Hura Hura Studio',
-    durationLabel: 'Loop Lo-Fi',
+    id: 'track-into-you',
+    title: 'Into You',
+    artist: 'Hura Hura Mix',
+    durationLabel: 'MP3',
     mood: 'lofi',
-    file: '',
+    file: 'Into You.mp3',
   },
   {
-    id: 'track-sore-jogja',
-    title: 'Sore Ceria Yogyakarta',
-    artist: 'Hura Hura Studio',
-    durationLabel: 'Loop Akustik',
+    id: 'track-laut-kidul',
+    title: 'Laut Kidul',
+    artist: 'Hura Hura Mix',
+    durationLabel: 'MP3',
     mood: 'chill',
-    file: '',
+    file: 'Laut Kidul.mp3',
+  },
+  {
+    id: 'track-menari-nari',
+    title: 'Menari-nari',
+    artist: 'Hura Hura Mix',
+    durationLabel: 'MP3',
+    mood: 'cheerful',
+    file: 'Menari-nari.mp3',
+  },
+  {
+    id: 'track-multo',
+    title: 'Multo',
+    artist: 'Hura Hura Mix',
+    durationLabel: 'MP3',
+    mood: 'lofi',
+    file: 'Multo.mp3',
+  },
+  {
+    id: 'track-negoro-angin',
+    title: 'Negoro Angin',
+    artist: 'Hura Hura Mix',
+    durationLabel: 'MP3',
+    mood: 'chill',
+    file: 'Negoro Angin.mp3',
+  },
+  {
+    id: 'track-say-no',
+    title: 'Say No (Thailand Edit)',
+    artist: 'Hura Hura Mix',
+    durationLabel: 'MP3',
+    mood: 'cheerful',
+    file: 'Say No (Thailand Edit).mp3',
   },
 ];
 
@@ -155,6 +187,18 @@ export function shouldAttachGestureUnlock(
   awaitingAudioUnlock: boolean
 ): boolean {
   return Boolean(isPlaying && awaitingAudioUnlock);
+}
+
+export function shouldIgnoreToggleAfterUnlock(
+  nowMs: number,
+  lastUnlockedAtMs: number,
+  cooldownMs: number = 450
+): boolean {
+  if (!Number.isFinite(nowMs) || !Number.isFinite(lastUnlockedAtMs) || lastUnlockedAtMs <= 0) {
+    return false;
+  }
+  const elapsed = nowMs - lastUnlockedAtMs;
+  return elapsed >= 0 && elapsed < cooldownMs;
 }
 
 export function isSynthCycleComplete(
