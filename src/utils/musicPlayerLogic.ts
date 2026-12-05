@@ -42,10 +42,27 @@ export function resolveTrackAudioUrl(file: string | undefined | null): string | 
   const trimmed = (file ?? '').trim();
   if (!trimmed) return null;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/')) {
+    return trimmed
+      .split('/')
+      .map((seg, idx) => (idx === 0 ? '' : encodeURIComponent(decodeSafe(seg))))
+      .join('/');
+  }
   const cleaned = trimmed.replace(/^\.?\//, '').replace(/^music\//, '');
   if (!cleaned) return null;
-  return `/music/${cleaned}`;
+  const encoded = cleaned
+    .split('/')
+    .map((seg) => encodeURIComponent(decodeSafe(seg)))
+    .join('/');
+  return `/music/${encoded}`;
+}
+
+function decodeSafe(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
 export function stepTrackIndex(

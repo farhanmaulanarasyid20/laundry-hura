@@ -60,6 +60,7 @@ export function AuthPage({
   onPasswordLogin,
   onRegister,
   onNotify,
+  onMusicSlotRef,
 }: {
   users: User[];
   darkMode: boolean;
@@ -83,6 +84,7 @@ export function AuthPage({
     newUser: Omit<User, 'id' | 'active' | 'createdAt'>
   ) => Promise<{ ok: boolean; error?: string }>;
   onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
+  onMusicSlotRef?: (el: HTMLDivElement | null) => void;
 }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [selectedRole, setSelectedRole] = useState<UserRole>('pembeli');
@@ -189,7 +191,7 @@ export function AuthPage({
   };
 
   return (
-    <div className="bg-grade-hero relative min-h-screen overflow-hidden px-4 pt-8 pb-20 sm:px-6 sm:pb-8 lg:px-8">
+    <div className="bg-grade-hero relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-8">
       <FloatingBubblesLayer />
 
       <motion.div
@@ -205,28 +207,35 @@ export function AuthPage({
         transition={{ duration: 0.42, ease: EASE_SMOOTH }}
         className="relative z-10 mx-auto max-w-5xl"
       >
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between gap-2">
           <motion.button
             type="button"
             onClick={onBackToLanding}
             whileHover={{ x: -2 }}
             whileTap={{ scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-4 py-2 text-sm font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white dark:border-slate-800 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-xs font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white sm:px-4 sm:text-sm dark:border-slate-800 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
-            Kembali ke Beranda
+            <span className="hidden sm:inline">Kembali ke Beranda</span>
+            <span className="sm:hidden">Kembali</span>
           </motion.button>
 
-          <button
-            type="button"
-            onClick={onToggleDarkMode}
-            aria-label="Ubah tema warna"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-xs font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white dark:border-slate-800 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
-            {darkMode ? 'Mode Terang' : 'Mode Gelap'}
-          </button>
+          <div className="flex items-center gap-2">
+            <div ref={onMusicSlotRef} className="relative flex items-center shrink-0" />
+
+            <button
+              type="button"
+              onClick={onToggleDarkMode}
+              aria-label="Ubah tema warna"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3 py-2 text-xs font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white sm:px-3.5 dark:border-slate-800 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              <span className="hidden sm:inline">
+                {darkMode ? 'Mode Terang' : 'Mode Gelap'}
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">

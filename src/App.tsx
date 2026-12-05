@@ -102,6 +102,7 @@ function AppContent() {
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [musicSlotEl, setMusicSlotEl] = useState<HTMLDivElement | null>(null);
 
   // Per-role navigation tabs
   const [pembeliTab, setPembeliTab] = useState<PembeliTab>('layanan');
@@ -942,6 +943,7 @@ function AppContent() {
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((d) => !d)}
             onGoToLogin={() => setScreen('auth')}
+            onMusicSlotRef={setMusicSlotEl}
           />
         </motion.div>
       )}
@@ -967,6 +969,7 @@ function AppContent() {
             onPasswordLogin={handlePasswordLogin}
             onRegister={handleSelfRegister}
             onNotify={notify}
+            onMusicSlotRef={setMusicSlotEl}
           />
         </motion.div>
       )}
@@ -1012,7 +1015,7 @@ function AppContent() {
                   </nav>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0 sm:gap-2.5">
                   <div className="hidden text-right sm:block">
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
                       {currentUser.name}
@@ -1021,6 +1024,8 @@ function AppContent() {
                       Peran: {ROLE_LABELS[currentUser.role]}
                     </p>
                   </div>
+
+                  <div ref={setMusicSlotEl} className="relative flex items-center shrink-0" />
 
                   <button
                     type="button"
@@ -1092,7 +1097,7 @@ function AppContent() {
               </AnimatePresence>
             </header>
 
-            <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <main className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 lg:px-8">
               {currentUser.role === 'owner' && (
                 <div className="no-print surface-card mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 px-4 py-2.5 dark:border-slate-800/80">
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -1203,7 +1208,10 @@ function AppContent() {
           </motion.div>
         )}
 
-      <BackgroundMusicPlayer />
+      <BackgroundMusicPlayer
+        portalTarget={musicSlotEl}
+        inlineShowTitle={screen === 'landing'}
+      />
 
       <ToastContainer
         toasts={toasts}

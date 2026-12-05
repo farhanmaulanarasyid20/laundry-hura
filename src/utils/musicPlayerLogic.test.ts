@@ -29,6 +29,10 @@ test('resolveTrackAudioUrl handles empty, relative filenames, /music paths, and 
   assert.equal(resolveTrackAudioUrl('./music/lagu-2.mp3'), '/music/lagu-2.mp3');
   assert.equal(resolveTrackAudioUrl('/music/lagu-3.mp3'), '/music/lagu-3.mp3');
   assert.equal(
+    resolveTrackAudioUrl('Ariana Grande - bye [Altare Remix].mp3'),
+    '/music/Ariana%20Grande%20-%20bye%20%5BAltare%20Remix%5D.mp3'
+  );
+  assert.equal(
     resolveTrackAudioUrl('https://cdn.example.com/audio/song.mp3'),
     'https://cdn.example.com/audio/song.mp3'
   );
