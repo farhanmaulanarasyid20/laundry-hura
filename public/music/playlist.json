@@ -1,0 +1,26 @@
+[
+  {
+    "id": "track-mentari-pagi",
+    "title": "Mentari Pagi Nologaten",
+    "artist": "Hura Hura Studio",
+    "durationLabel": "Loop Santai",
+    "mood": "cheerful",
+    "file": ""
+  },
+  {
+    "id": "track-busa-lembut",
+    "title": "Busa Lembut & Wangi Sakura",
+    "artist": "Hura Hura Studio",
+    "durationLabel": "Loop Lo-Fi",
+    "mood": "lofi",
+    "file": ""
+  },
+  {
+    "id": "track-sore-jogja",
+    "title": "Sore Ceria Yogyakarta",
+    "artist": "Hura Hura Studio",
+    "durationLabel": "Loop Akustik",
+    "mood": "chill",
+    "file": ""
+  }
+]

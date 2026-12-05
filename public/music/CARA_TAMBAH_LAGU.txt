@@ -1,0 +1,26 @@
+PANDUAN MENAMBAHKAN LAGU MP3 SENDIRI (HURA HURA LAUNDRY)
+============================================================
+
+1. Masukkan file lagu berformat .mp3 ke dalam folder ini:
+   public/music/
+   Contoh:
+   - public/music/lagu-1.mp3
+   - public/music/lagu-2.mp3
+   - public/music/lagu-3.mp3
+
+2. Buka file `public/music/playlist.json` dan isi kolom `"file"` sesuai nama file .mp3 Anda:
+   [
+     {
+       "id": "lagu-1",
+       "title": "Judul Lagu Pertama",
+       "artist": "Nama Penyanyi / Album",
+       "durationLabel": "03:20",
+       "mood": "cheerful",
+       "file": "lagu-1.mp3"
+     }
+   ]
+
+3. Simpan lalu push ke GitHub — Vercel otomatis membawa seluruh folder `public/music/`
+   dan memutar file .mp3 Anda tanpa iklan!
+   (Jika kolom `"file"` kosong atau file .mp3 belum ada, pemutar otomatis memainkan
+   musik instrumental bawaan agar aplikasi tetap langsung berbunyi.)

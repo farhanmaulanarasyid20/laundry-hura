@@ -189,7 +189,7 @@ export function AuthPage({
   };
 
   return (
-    <div className="bg-grade-hero relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-8">
+    <div className="bg-grade-hero relative min-h-screen overflow-hidden px-4 pt-8 pb-20 sm:px-6 sm:pb-8 lg:px-8">
       <FloatingBubblesLayer />
 
       <motion.div
@@ -423,14 +423,14 @@ export function AuthPage({
                   <div className="h-px w-full bg-slate-200 dark:bg-slate-800" />
                 </div>
 
-                <div className="relative flex items-center gap-2 rounded-2xl bg-slate-100/90 p-1.5 dark:bg-slate-800/80">
+                <div className="relative flex items-center gap-1.5 rounded-2xl bg-slate-100/90 p-1.5 sm:gap-2 dark:bg-slate-800/80">
                   <button
                     type="button"
                     onClick={() => {
                       setMode('login');
                       setErrorMsg('');
                     }}
-                    className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`relative z-10 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap sm:flex-1 sm:gap-2 sm:px-4 sm:text-sm ${
                       mode === 'login'
                         ? 'text-sky-700 dark:text-sky-300'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -443,7 +443,7 @@ export function AuthPage({
                         className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm dark:bg-slate-900"
                       />
                     )}
-                    <LogIn className="h-4 w-4" />
+                    <LogIn className="h-4 w-4 shrink-0" />
                     Masuk
                   </button>
                   <button
@@ -452,7 +452,7 @@ export function AuthPage({
                       setMode('register');
                       setErrorMsg('');
                     }}
-                    className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap sm:gap-2 sm:px-4 sm:text-sm ${
                       mode === 'register'
                         ? 'text-sky-700 dark:text-sky-300'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -465,7 +465,7 @@ export function AuthPage({
                         className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm dark:bg-slate-900"
                       />
                     )}
-                    <UserPlus className="h-4 w-4" />
+                    <UserPlus className="h-4 w-4 shrink-0" />
                     Daftar Pembeli / Supplier
                   </button>
                 </div>

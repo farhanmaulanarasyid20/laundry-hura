@@ -60,6 +60,7 @@ import { SupplierView, type SupplierTab } from './components/SupplierView';
 import { AdminView, type AdminTab } from './components/AdminView';
 import { OwnerView, type OwnerTab } from './components/OwnerView';
 import { ToastContainer, type ToastMessage } from './components/ToastContainer';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 
 type Screen = 'landing' | 'auth' | 'dashboard';
 type OwnerWorkspaceMode = 'owner' | 'admin' | 'pembeli' | 'supplier';
@@ -1201,6 +1202,8 @@ function AppContent() {
             </main>
           </motion.div>
         )}
+
+      <BackgroundMusicPlayer />
 
       <ToastContainer
         toasts={toasts}

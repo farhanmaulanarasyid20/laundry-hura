@@ -647,7 +647,7 @@ export function LandingPage({
       </section>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-slate-200/80 bg-white/90 py-8 dark:border-slate-800/80 dark:bg-[#060b16]">
+      <footer className="border-t border-slate-200/80 bg-white/90 pt-8 pb-20 sm:py-8 dark:border-slate-800/80 dark:bg-[#060b16]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
           <div>
             <p className="font-heading font-bold text-slate-900 dark:text-white">
